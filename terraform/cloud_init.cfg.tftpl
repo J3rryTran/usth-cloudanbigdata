@@ -1,0 +1,17 @@
+#cloud-config
+hostname: ${hostname}
+bootcmd:
+  - echo 'ttyS0' >> /etc/securetty
+users:
+  - name: ubuntu
+    gecos: Ubuntu User
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    shell: /bin/bash
+    lock_passwd: false
+    passwd: "$6$rLuihULIOlNPtf/4$K6n5xMUS4bVpoeUd2OOfklX5qXoxVitdAXV6BStR8FsEogz2R8ZCT0kAuGPPnAVPX7csYmlf/xNEt.cFHuuwx0"
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPhoWpwvEgKDg/sLto35PygBkI/khxAlvxYPPyT8Gcmr minhdangia@laptopdangia
+chpasswd:
+  expire: false
+ssh_pwauth: true
+manage_etc_hosts: true

@@ -1,3 +1,9 @@
+# USTH InfraCloud & Big Data Project
+
+> **Infrastructure as Code (IaC):** The virtual machine setup guide and technical troubleshooting report are documented in [docs/vm_setup_report.md](docs/vm_setup_report.md). Automated Terraform provisioning files are located in [terraform/](terraform/).
+
+---
+
 ## Configuration
 
 Configure the NameNode address and DataNode advertised address in the Hadoop configuration files. Set the storage bind-mount path in the Compose files for each host.
