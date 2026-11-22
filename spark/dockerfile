@@ -1,3 +1,7 @@
+# libhadoop.so from the matching Hadoop release: Hadoop's ZStandardCodec (and native zlib for gzip)
+# need it to read and write zstd-compressed files in HDFS. Spark's distribution does not ship it.
+FROM apache/hadoop:3.5.0 AS hadoop-native
+
 FROM ibm-semeru-runtimes:open-21-jdk
 
 RUN apt update && \
@@ -17,6 +21,7 @@ RUN apt update && \
 # https://archive.apache.org/dist/spark/spark-4.2.1/spark-4.2.1-bin-hadoop3.tgz
 
 COPY lib/spark-4.2.1-bin-hadoop3 /opt/spark
+COPY --from=hadoop-native /opt/hadoop/lib/native /opt/hadoop/lib/native
 
 RUN mkdir -p \
     /opt/hadoop-conf \
@@ -28,6 +33,7 @@ RUN mkdir -p \
 ENV JAVA_HOME=/opt/java/openjdk
 ENV SPARK_HOME=/opt/spark
 ENV HADOOP_CONF_DIR=/opt/hadoop-conf
+ENV LD_LIBRARY_PATH=/opt/hadoop/lib/native
 ENV PYSPARK_PYTHON=python3
 ENV PYSPARK_DRIVER_PYTHON=python3
 ENV PATH="/opt/spark/bin:/opt/spark/sbin:${PATH}"

@@ -1,0 +1,40 @@
+name: usth-monitoring
+
+# Host metrics exporter for every cluster node (master and workers).
+# Run from the repository root:
+#   docker compose --env-file hdfs/.env -f monitoring/compose-node-exporter.yaml up -d
+# It binds to the node's Tailscale address: NODE_TS_IP on workers, MASTER_TS_IP on the master.
+# It runs outside usthcluster.slice so that monitoring does not consume the workload's 2 GB budget.
+
+services:
+  node-exporter:
+    image: quay.io/prometheus/node-exporter:v1.13.1
+    network_mode: host
+    pid: host
+    restart: unless-stopped
+    mem_limit: 64m
+    memswap_limit: 64m
+    cpus: 0.25
+    read_only: true
+    logging:
+      driver: local
+      options:
+        max-size: "2m"
+        max-file: "2"
+    command:
+      - --path.rootfs=/host
+      - --web.listen-address=${NODE_TS_IP:-${MASTER_TS_IP:?Set NODE_TS_IP or MASTER_TS_IP}}:9100
+      # Keep only the collectors needed for the study (CPU, memory, disk, network, load, pressure).
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.meminfo
+      - --collector.diskstats
+      - --collector.netdev
+      - --collector.loadavg
+      - --collector.pressure
+      - --collector.filesystem
+      - --collector.uname
+      - --collector.netdev.device-exclude=^(lo|docker0|veth.*|br-.*)$
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|run|sys|var/lib/docker/.+)($|/)
+    volumes:
+      - /:/host:ro,rslave

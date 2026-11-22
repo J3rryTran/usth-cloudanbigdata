@@ -74,6 +74,27 @@ The root HDFS quota caps file data at **20 GB including replicas** and persists 
 
 Each HDFS container has a 512 MiB RAM limit with swap disabled. Docker rotates its logs.
 
+### Keep experiment data on the workers
+
+node332 reaches the workers only through a Tailscale DERP relay (about 100 ms, 2–3 MB/s). An HDFS block placed on its DataNode slows the whole write pipeline to relay speed and makes reads slow and erratic. Two worker-side measures keep the experiment data off that node:
+
+1. The worker DataNodes tag their volume as storage type `SSD` ([compose-worker.yaml](compose-worker.yaml)). The tag only steers placement; it does not describe the hardware. The experiment directories use the `ALL_SSD` policy, so the NameNode places their replicas on the two workers:
+
+   ```bash
+   # once, as the HDFS superuser (HADOOP_USER_NAME=hadoop)
+   for p in /data /results /spark-events /spark-test; do hdfs storagepolicies -setStoragePolicy -path $p -policy ALL_SSD; done
+   ```
+
+2. `ALL_SSD` falls back to `DISK` when the NameNode briefly considers a worker overloaded. On each worker, [worker-isolate-master-datanode.sh](worker-isolate-master-datanode.sh) rejects connections to node332's DataNode port (`9866`). An HDFS client or pipeline that is offered that node then fails at once and picks the other worker. The rule uses `icmp-port-unreachable`, because a `tcp-reset` reject in `OUTPUT` leaves `connect()` pending until the 65 s DataNode timeout. Re-apply it after a VM reboot.
+
+   ```bash
+   bash hdfs/worker-isolate-master-datanode.sh on      # off | status
+   ```
+
+Stopping the master DataNode removes the need for both measures (`docker compose -f hdfs/compose-master.yaml stop datanode`).
+
+Clients that do not read `hdfs/conf/hdfs-site.xml` default to replication 3. With two `SSD` nodes, the third replica then falls back to node332, so always pass `dfs.replication=2`.
+
 ### Stop
 
 Run on each respective host:

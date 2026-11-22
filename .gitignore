@@ -1,5 +1,6 @@
 hdfs/lib/*
 spark/lib/*
+.env
 */.env
 *.xml
 # Terraform
@@ -12,3 +13,28 @@ override.tf
 override.tf.json
 *_override.tf
 *_override.tf.json
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+monitoring/bin/
+
+# Experiment data: kept locally, not committed (figures and markdown summaries are).
+results/raw/
+results/superseded/
+results/*.log
+results/*.stdout
+results/*.json
+results/summary/*.csv
+results/summary/issues.txt
+
+# Python caches and LaTeX build files
+__pycache__/
+*.pyc
+docs/**/*.aux
+docs/**/*.log
+docs/**/*.out
+docs/**/*.toc
+docs/**/*.fls
+docs/**/*.fdb_latexmk
+docs/**/*.xdv
+docs/**/*.synctex.gz

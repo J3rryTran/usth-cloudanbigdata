@@ -4,7 +4,7 @@
 **Architecture:** Hybrid Cluster (Dedicated Remote Master via Tailscale + 2 Local KVM Worker VMs)  
 **Date:** November 20, 2026  
 **Companion Report:** [Master Node Setup Report (`MASTER_SETUP_REPORT.md`)](../MASTER_SETUP_REPORT.md)  
-**Status:** Worker Infrastructure & Environment Fully Provisioned; Configs Aligned with Master; Ready for Service Launch  
+**Status:** Cluster joined and verified on 21 November 2026: 3 live DataNodes, 2 alive Spark workers, distributed Spark job against HDFS passed  
 
 ---
 
@@ -50,9 +50,10 @@ To meet these requirements, we established a hybrid distributed topology:
 |                                                                                                   |
 |  +--------------------------------------------+  +--------------------------------------------+   |
 |  | Guest VM: worker-1                         |  | Guest VM: worker-2                         |   |
-|  |  - IP: 192.168.122.101/24 (NODE_TS_IP)     |  |  - IP: 192.168.122.102/24 (NODE_TS_IP)     |   |
+|  |  - LAN: 192.168.122.101/24                 |  |  - LAN: 192.168.122.102/24                 |   |
+|  |  - Tailscale: 100.73.132.106 (NODE_TS_IP)  |  |  - Tailscale: 100.98.111.106 (NODE_TS_IP)  |   |
 |  |  - vCPUs: 2 | RAM: 3072 MB                 |  |  - vCPUs: 2 | RAM: 3072 MB                 |   |
-|  |  - Disk: 20 GB QCOW2 (18 GB free)         |  |  - Disk: 20 GB QCOW2 (18 GB free)         |   |
+|  |  - Disk: 60 GB QCOW2 (grown from 20 GB)   |  |  - Disk: 60 GB QCOW2 (grown from 20 GB)   |   |
 |  |  - OS: Ubuntu 22.04 LTS (Jammy)            |  |  - OS: Ubuntu 22.04 LTS (Jammy)            |   |
 |  |  - Runtime: Docker 29.1.3 + Compose v2     |  |  - Runtime: Docker 29.1.3 + Compose v2     |   |
 |  |  - Mounts: datanode-data, /data/spark      |  |  - Mounts: datanode-data, /data/spark      |   |
@@ -68,8 +69,8 @@ To meet these requirements, we established a hybrid distributed topology:
 | Node Name | Role | Host / Subnet | IP Address | vCPUs | Memory Cap | Storage Cap |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **node332** (Master) | NameNode / Spark Master | Remote Server | `100.116.4.96` (`MASTER_TS_IP`) | - | 2 GB slice (`MemoryMax`) | 20 GB HDFS Quota |
-| **worker-1** | HDFS DataNode 1 / Spark Worker 1 | Local KVM Guest | `192.168.122.101` (`NODE_TS_IP`) | 2 | 3072 MB VM (512M DN / 1.5G Spark) | 20 GB Root Disk |
-| **worker-2** | HDFS DataNode 2 / Spark Worker 2 | Local KVM Guest | `192.168.122.102` (`NODE_TS_IP`) | 2 | 3072 MB VM (512M DN / 1.5G Spark) | 20 GB Root Disk |
+| **worker-1** | HDFS DataNode 1 / Spark Worker 1 | Local KVM Guest | `100.73.132.106` (`NODE_TS_IP`), LAN `192.168.122.101` | 2 | 3072 MB VM (512M DN / 1.5G Spark) | 60 GB Root Disk (grown from 20 GB) |
+| **worker-2** | HDFS DataNode 2 / Spark Worker 2 | Local KVM Guest | `100.98.111.106` (`NODE_TS_IP`), LAN `192.168.122.102` | 2 | 3072 MB VM (512M DN / 1.5G Spark) | 60 GB Root Disk (grown from 20 GB) |
 
 ---
 
@@ -155,7 +156,7 @@ As documented in [`MASTER_SETUP_REPORT.md`](../MASTER_SETUP_REPORT.md), the remo
 ### 4.2 Configuration Alignment
 The Master deployment resolved the previous single `TS_IP` ambiguity by splitting variables:
 - `MASTER_TS_IP=100.116.4.96`: Shared destination for NameNode RPC and Spark Master.
-- `NODE_TS_IP`: Worker's own address (`192.168.122.101` for worker-1, `192.168.122.102` for worker-2) for inter-node block transfers (`9866`, `9864`, `9867`) and Spark worker communications (`7078`, `8081`).
+- `NODE_TS_IP`: Worker's own Tailscale address (`100.73.132.106` for worker-1, `100.98.111.106` for worker-2) for inter-node block transfers (`9866`, `9864`, `9867`) and Spark worker communications (`7078`, `8081`).
 - `HDFS_REPLICATION=2`: Storage policy matching the 2-worker + 1-master cluster.
 - `USTH_CGROUP_PARENT=usthcluster.slice`: Enforces memory limits across all service containers.
 
@@ -208,30 +209,45 @@ During deployment, several critical virtualization and networking challenges wer
 | **4** | `tailscale status: Logged out` & 100% packet loss to `100.116.4.96` | Host machine was unauthenticated to the private Tailscale network | Authenticated host using `sudo tailscale up`, assigning host Tailscale IP `100.116.163.48`. |
 | **5** | `Connection refused (errno 111)` on ports 9000 & 9870 | Remote HDFS/Spark services were not yet started on the master server | Master services were started by operator, opening RPC 9000, Web UI 9870, RPC 7077, and Web UI 8082. |
 | **6** | `Write error - write (28: No space left on device)` during APT package install | Direct volume copy retained original 2.2 GB base cloud image size | Re-architected storage using `base_volume_id` with `size = 21474836480` (20 GB), giving 18 GB free space per VM. |
-| **7** | `curl: (6) Could not resolve host` inside VMs for outbound WAN access | Arch/CachyOS `iptables-nft` dropped VM outbound WAN NAT traffic over bridge | Deployed an SSH reverse tunnel forward proxy on host (`8888`), enabling reliable APT operations inside the VMs. |
-| **8** | Ambiguous `TS_IP` binding worker to master address | Legacy configurations used single `TS_IP` for both destination and bind address | Adopted `MASTER_TS_IP` (`100.116.4.96`) and `NODE_TS_IP` (`192.168.122.10x`) architecture from master commit. |
+| **7** | `curl: (6) Could not resolve host` inside VMs for outbound WAN access | Arch/CachyOS `iptables-nft` dropped VM outbound WAN NAT traffic over bridge | Root cause on 21 November: host `ufw` has `DEFAULT_FORWARD_POLICY="DROP"`, which let ICMP and `tailscale0` traffic through but dropped TCP/UDP from `virbr0` to the Internet. Fixed with `sudo ufw route allow in on virbr0 out on wlan0` and `sudo ufw route allow in on virbr0 out on tailscale0`; the SSH proxy is no longer needed. |
+| **8** | Ambiguous `TS_IP` binding worker to master address | Legacy configurations used single `TS_IP` for both destination and bind address | Adopted `MASTER_TS_IP` (`100.116.4.96`) and `NODE_TS_IP` architecture from master commit. |
+| **9** | Worker DataNode and Spark worker unreachable from the master | `NODE_TS_IP` was the libvirt NAT address `192.168.122.10x`, which node332 has no route to; DataNodes advertise this address to HDFS clients and Spark connects back to workers on it | Installed Tailscale inside each VM and set `NODE_TS_IP` to the VM's own `100.x` address. A host subnet router was rejected because libvirt masquerading would make both DataNodes appear behind one IP. |
+| **10** | No `usth-*` images on the workers; master not reachable over SSH to export them | Images had never been transferred | Built both images on each VM after Internet access was fixed, using the checksum-verified `spark-4.2.1-bin-hadoop3.tgz`. |
+| **11** | GB-scale shuffles would fail with `No space left on device` | Spark worker wrote shuffle and spill files to a 256 MB tmpfs | `/data/spark` is now a bind mount on the VM disk ([compose file](../spark/compose-spark-worker.yaml)). |
+| **12** | `DiskOutOfSpaceException` on worker DataNodes during the first 2 GB calibration runs | With replication 2 on two workers, each worker stores every block; 20 GB disks held the OS, 4.4 GB of images, 7.5 GB of uploaded datasets and job output | Grew both disks online to 60 GB: `virsh blockresize <vm> vda 60G`, then `growpart /dev/vda 1` and `resize2fs /dev/vda1` inside the guest. `terraform/variables.tf` still declares 20 GB; changing it there may make the provider recreate the volume, so the resize is recorded here instead. |
+| **13** | HDFS writes at 3–5 MB/s and 60 s stalls when a block was placed on node332 | node332's DataNode is reachable only through the DERP relay; a reject rule using `tcp-reset` left connections pending until the 65 s connect timeout | Worker volumes tagged `SSD` with the `ALL_SSD` policy on experiment paths, plus an `icmp-port-unreachable` reject of node332:9866 on the workers ([HDFS setup](../hdfs/README.md#keep-experiment-data-on-the-workers)). |
+| **14** | Spark could not write zstd files (`CODEC_NOT_AVAILABLE`) | The Spark distribution has no `libhadoop.so`, which Hadoop's `ZStandardCodec` requires | The Spark image copies `/opt/hadoop/lib/native` from `apache/hadoop:3.5.0` and sets `LD_LIBRARY_PATH` ([Spark setup](../spark/README.md)). |
 
 ---
 
-## 7. Next Steps: Service Deployment & Cluster Joining
+## 7. Service Deployment & Cluster Joining (21 November 2026)
 
-1. **Docker Image Transfer:** Export custom-built images containing native compression libraries (`usth-hdfs-local:hadoop-3.5.0` and `usth-cloudandbigdata:spark-4.2.1`) from the Master server to `worker-1` and `worker-2`.
-2. **Generate Worker XML Configurations:**
-   On each worker, set `MASTER_TS_IP=100.116.4.96` in `hdfs/.env` and execute:
-   ```bash
-   bash hdfs/generate-conf.sh
-   ```
-3. **Start Services:**
-   - Launch HDFS DataNode on `worker-1` and `worker-2`:
-     ```bash
-     NODE_TS_IP=192.168.122.101 docker compose -f hdfs/compose-worker.yaml up -d
-     NODE_TS_IP=192.168.122.102 docker compose -f hdfs/compose-worker.yaml up -d
-     ```
-   - Launch Spark Worker on `worker-1` and `worker-2`:
-     ```bash
-     NODE_TS_IP=192.168.122.101 docker compose -f spark/compose-spark-worker.yaml up -d
-     NODE_TS_IP=192.168.122.102 docker compose -f spark/compose-spark-worker.yaml up -d
-     ```
-4. **Cluster Validation:**
-   - Verify HDFS NameNode reports **3 Live DataNodes** (Master + Worker 1 + Worker 2) at `http://100.116.4.96:9870`.
-   - Verify Spark Master reports **2 Alive Workers** with 2 total cores and 1024 MB total memory at `http://100.116.4.96:8082`.
+On each VM, from `~/usth-cloudanbigdata`:
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sudo sh
+sudo tailscale up --hostname=$(hostname)          # or --auth-key=file:<key file>
+printf "MASTER_TS_IP=100.116.4.96\nNODE_TS_IP=%s\nHDFS_REPLICATION=2\nUSTH_CGROUP_PARENT=usthcluster.slice\n" "$(tailscale ip -4)" > hdfs/.env
+bash hdfs/generate-conf.sh
+sudo install -m 644 usthcluster.slice /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl start usthcluster.slice
+sudo mkdir -p /data/spark/local /data/spark/work
+docker build -t usth-hdfs-local:hadoop-3.5.0 hdfs
+docker build -t usth-cloudandbigdata:spark-4.2.1 spark   # needs spark/lib/spark-4.2.1-bin-hadoop3/
+docker compose --env-file hdfs/.env -f hdfs/compose-worker.yaml up -d --no-build
+docker compose --env-file hdfs/.env -f spark/compose-spark-worker.yaml up -d --no-build
+```
+
+### 7.1 Verification
+
+| Check | Result |
+| --- | --- |
+| NameNode live DataNodes (JMX) | 3 live, 0 dead: `100.116.4.96`, `100.73.132.106`, `100.98.111.106` |
+| HDFS write/read from worker-1 | 64 MiB file, replication 2, replicas on both workers, `fsck` HEALTHY, MD5 matched |
+| Spark Master (`/json`) | ALIVE, 2 workers, 2 cores, 1024 MB |
+| Smoke test ([job/test.py](../job/test.py)), client mode from worker-1 | 32 partitions split 16/16 across worker-1 and worker-2; 100,000 records; Parquet write/read on HDFS returned 100,000 |
+| Memory slice | DataNode and Spark worker containers run in `usthcluster.slice` (`MemoryMax=2000000000`, `MemorySwapMax=0`) |
+| Native codecs (`hadoop checknative -a`) | libhadoop, zlib, zstd and bzip2 load natively; Snappy and LZ4 use the bundled Java libraries in Hadoop 3.3+; OpenSSL is absent (not needed) |
+
+### 7.2 Known limitation: relayed WAN link
+
+`tailscale ping` from the laptop and from both VMs to node332 reports `via DERP(sin)` at about 110 ms with no direct connection. All master-to-worker traffic (NameNode RPC, replicas stored on the master's DataNode, driver-to-executor traffic for jobs submitted from node332) goes through this relay, while worker-to-worker traffic crosses the local bridge. Network measurements in the compression experiments must be interpreted with this asymmetry in mind.

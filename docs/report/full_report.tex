@@ -1,0 +1,644 @@
+% Technical report: Experimental Evaluation of Data Compression in Apache Spark on HDFS.
+% Build:  cd docs/report && latexmk -xelatex full_report.tex
+% Figures are read from results/figures/. The appendix tables are generated from
+% results/summary/tables.md by tables_to_tex.py; re-run it after experiments/report_tables.py.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\usepackage{libertinus}
+\usepackage{microtype}
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{fancyhdr}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=black!70!blue,citecolor=black!70!blue,urlcolor=black!70!blue]{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+\usepackage[nottoc]{tocbibind}
+
+\graphicspath{{../../results/figures/}}
+
+% Okabe-Ito colours, the same as in the figures.
+\definecolor{cSnappy}{HTML}{E69F00}
+\definecolor{cLZ4}{HTML}{0072B2}
+\definecolor{cGzip}{HTML}{CC79A7}
+\definecolor{cZstd}{HTML}{009E73}
+\definecolor{accent}{HTML}{D55E00}
+
+\newcommand{\app}[1]{\texttt{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\path{#1}}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Data compression in Spark on HDFS}}
+\fancyhead[R]{\small USTH InfraCloud project}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\hypersetup{pdftitle={Experimental Evaluation of Data Compression in Apache Spark on HDFS},
+            pdfsubject={USTH InfraCloud project, technical report}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ title page
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\large\scshape University of Science and Technology of Hanoi\par}
+  \vspace{2pt}
+  {\large InfraCloud and Big Data project\par}
+  \vspace{2.5cm}
+  \rule{\linewidth}{0.6pt}\par\vspace{10pt}
+  {\LARGE\bfseries Experimental Evaluation of Data Compression\\[4pt] in Apache Spark on HDFS\par}
+  \vspace{8pt}
+  {\large When does compression pay for its CPU?\par}
+  \vspace{6pt}
+  \rule{\linewidth}{0.6pt}\par
+  \vspace{1.5cm}
+  {\large Technical report\par}
+  \vspace{1cm}
+  {\large [AUTHOR: group members]\par}
+  \vfill
+  {\large November 2026\par}
+\end{titlepage}
+
+% ------------------------------------------------------------------ abstract
+\begin{abstract}
+\noindent
+This study measures what storage-level compression (files compressed in HDFS) and communication-level compression (Spark shuffle data) cost and save on a small distributed cluster. It covers four codecs (Snappy, LZ4, Gzip, Zstandard) against an uncompressed baseline, three workloads with different resource profiles, and four dataset sizes from 256\,MiB to 2\,GiB of English Wikipedia text: 440 measured runs in all. Every configuration ran at least three times, and five times where the effects were closest to the noise. Execution time, CPU, memory, disk and network were recorded for every run.
+
+Because this cluster had only two executor cores, the outcome depended on which resource limited the job. gzip-6 was the slowest codec and made the I/O-bound job take 6--48\,\% longer at every size; Zstandard reached gzip's compression ratio with one eighth of the CPU. Up to 1\,GiB, no configuration was measurably faster than no compression. At 2\,GiB, where each executor held twice its heap, the fast codecs (LZ4, Snappy) made the I/O-bound job 4--10\,\% faster, while the balanced and CPU-bound jobs gained nothing measurable. Storage compression saved more network traffic than shuffle compression (28--44\,\% against 14--24\,\%), because HDFS replication moves more data between the workers than the shuffle does. Combining both levels helped with fast codecs and hurt with zstd. Accounting for all the CPU of the workers shows why: every byte a codec removes also saves CPU in the DataNodes and the network stack, so fast codecs reduced the total CPU of the data-moving jobs, and run time followed the balance between the CPU a codec adds to the tasks and the waiting it removes from them. On a small, virtualised cluster, compression is first a storage optimisation; a fast codec is a safe default, and speed gains should be expected only once the data no longer fits in memory, and then only for jobs that spend most of their time moving data.
+\end{abstract}
+
+\vspace{1cm}
+\tableofcontents
+\clearpage
+
+% ------------------------------------------------------------------ 1
+\section{Objective and summary}
+\label{sec:summary}
+
+This study measures what storage-level compression (files compressed in HDFS) and communication-level compression (Spark shuffle data) cost and save on a small distributed cluster. It covers four codecs (Snappy, LZ4, Gzip, Zstandard) against an uncompressed baseline, three workloads with different resource profiles, and four dataset sizes from 256\,MiB to 2\,GiB.
+
+Compression is usually recommended as a way to make I/O-bound jobs faster, but every byte it removes costs CPU, and this cluster had only two executor cores. Its outcome therefore depended on which resource limited the job:
+
+\begin{itemize}
+  \item \textbf{The cost grew with every byte.} gzip-6 was the slowest codec. Its CPU cost matched the single-core benchmark within about 10\,\%, and it made the I/O-bound job take 6--48\,\% longer at every size. Zstandard reached gzip's compression ratio with one eighth of the CPU, which makes it the best ratio-for-CPU trade-off.
+  \item \textbf{A fast codec cost less CPU than it saved.} Every byte removed also saved CPU in the DataNodes, the kernel and the network encryption, about 3--6\,s per GB moved. With LZ4 at both levels, the workers used 14\,\% less CPU in total on the I/O-bound job. Run time followed a simple balance between the CPU a codec adds to the tasks and the waiting it removes from them, which predicts the measured time changes within 0.4\,s at the median.
+  \item \textbf{The benefit appeared only beyond executor memory, and only for the I/O-bound job.} Up to 1\,GiB, no configuration was measurably faster than no compression. At 2\,GiB, where each executor held twice its heap, every LZ4 and Snappy configuration made the I/O-bound job 4--10\,\% faster on average, and LZ4 at both levels was faster in all five repetitions. The balanced job gained nothing measurable even though it spilled to disk. Storage compression saved it as many seconds as the I/O-bound job, but in a run twice as long, and compressing its spill cost more CPU than it saved.
+  \item \textbf{The CPU-bound job was unaffected.} It stayed within ±6\,\% of the baseline with every configuration, so compressing its input only saved space.
+  \item \textbf{Storage compression saved more traffic than shuffle compression.} It saved 28--44\,\% of network traffic against 14--24\,\%, because HDFS replication moves more data between the workers than the shuffle does.
+  \item \textbf{Combining both levels depended on the codec.} With zstd at both levels, the jobs were slower than with either level alone. With fast codecs, combining was as good as the better single level.
+\end{itemize}
+
+On a small, virtualised cluster, compression is first a storage optimisation. A fast codec costs almost nothing, so it is a safe default. Speed gains should not be expected until the data no longer fits in memory, and then only for jobs that spend most of their time moving data.
+
+The report is organised as follows. \Cref{sec:infra,sec:dataset,sec:workloads,sec:method} describe the cluster, the dataset, the workloads and the experimental procedure. \Cref{sec:codecs} characterises the codecs in isolation, and \cref{sec:limits} establishes what limits each workload. \Cref{sec:storage,sec:shuffle,sec:combined,sec:size} report the effects of storage compression, shuffle compression, their combination and the dataset size. \Cref{sec:overhead} explains where the compression overhead comes from, and \cref{sec:whyworkloads} explains why the workloads respond differently. \Cref{sec:answers} answers the questions of the project brief, \cref{sec:threats} discusses threats to validity and \cref{sec:conclusions} concludes. \Cref{app:tables} contains the full result tables. File paths in the text are relative to the project repository.
+
+% ------------------------------------------------------------------ 2
+\section{Experimental infrastructure}
+\label{sec:infra}
+
+\subsection{Cluster}
+
+The cluster consists of a remote master and two worker virtual machines on one laptop (\cref{tab:cluster,fig:cluster}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Cluster nodes.}
+\label{tab:cluster}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.8cm} L >{\raggedright\arraybackslash}p{3.0cm}}
+\toprule
+Node & Role & Resources & Software \\
+\midrule
+node332 (remote server) & HDFS NameNode, Spark standalone Master & 2\,GB memory cap for project containers (\code{usthcluster.slice}) & Hadoop 3.5.0, Spark 4.2.1 \\
+\addlinespace
+worker-1, worker-2 (KVM guests on one laptop) & HDFS DataNode, Spark Worker (one executor each) & 2 vCPU, 3\,GB RAM, 60\,GB disk per VM; 512\,MiB DataNode + 1,536\,MiB Spark Worker inside a 2\,GB cgroup slice & Ubuntu 22.04, Docker 29.1, OpenJDK 21 (IBM Semeru) \\
+\addlinespace
+laptop (KVM host) & Monitoring (Prometheus), experiment driver & Intel Core i5-11320H, 4 cores / 8 threads, 16\,GB RAM & Prometheus 3.16, Python 3.14 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      node/.style={draw=black!50, fill=black!4, rounded corners=2pt, align=center, font=\small, minimum width=30mm, minimum height=13mm},
+      link/.style={very thick}]
+    \node[node] (w1) {\textbf{worker-1}\\DataNode, executor\\(1 core, 512 MiB)};
+    \node[node, right=22mm of w1] (w2) {\textbf{worker-2}\\DataNode, executor\\(1 core, 512 MiB)};
+    \node[node, below=7mm of $(w1)!0.5!(w2)$] (prom) {\textbf{Prometheus}\\1\,s scrape};
+    \node[draw=black!40, dashed, rounded corners, inner sep=4mm, fit=(w1)(w2)(prom),
+          label={[font=\footnotesize]above:laptop: i5-11320H, 16\,GB (KVM host)}] (lap) {};
+    \node[node, right=16mm of lap] (m) {\textbf{node332}\\NameNode\\Spark Master};
+    \draw[link, cLZ4] (w1) -- node[above, font=\footnotesize] {1 ms} node[below, font=\footnotesize] {287 MB/s} (w2);
+    \draw[link, accent, dashed] (lap) -- node[above, font=\footnotesize, align=center] {DERP relay} node[below, font=\footnotesize, align=center] {100 ms\\2--3 MB/s} (m);
+  \end{tikzpicture}
+  \caption{Cluster topology. The two workers hold all experiment data and reach each other over the host bridge; node332 hosts only the NameNode and the Spark Master and is reachable through a Tailscale DERP relay.}
+  \label{fig:cluster}
+\end{figure}
+
+All machines are joined by a Tailscale WireGuard mesh, and every service binds to its Tailscale address. The two workers reach each other directly over the host bridge: about 1\,ms latency and 287\,MB/s measured with a TCP stream. node332 is reachable only through a Tailscale DERP relay, at about 100\,ms and 2--3\,MB/s.
+
+Each worker runs one Spark executor with 1 core and a 512\,MiB heap. That gives 2 cores and 1\,GiB of executor memory in total, so the datasets range from a quarter of the cluster's executor memory (256\,MiB) to twice it (2\,GiB). The driver runs in client mode on worker-1, outside the resource slice. HDFS uses replication~2.
+
+Experiment data is kept on the two workers. Their DataNode volumes carry the HDFS storage type tag \code{SSD}, the experiment directories use the \code{ALL\_SSD} placement policy, and the workers reject connections to node332's DataNode port. Without these measures, about half of the second replicas landed on node332. A 128\,MB block then took 50--60\,s to write across the relay, and the slowest link would have dominated every measurement. The NameNode and the Spark Master stay on node332. Their RPC traffic is light and the same in every configuration. Section~2 of the VM setup report (\file{docs/vm_setup_report.md}) and the HDFS README (\file{hdfs/README.md}) document the deployment.
+
+\subsection{Monitoring}
+
+node\_exporter runs on each worker and Prometheus scrapes it every second from the laptop, outside the cluster. For each run, \file{monitoring/runmetrics.py} combines two sources:
+
+\begin{itemize}
+  \item \textbf{Node counters over the run window:} CPU seconds by mode (user, system, iowait, steal), average and peak memory, disk bytes, operations and busy time, and bytes on the Tailscale interface (\code{tailscale0}, the application payload) and on the NIC.
+  \item \textbf{The Spark event log:} application and stage wall time, executor CPU and run time, HDFS input and output bytes, shuffle bytes written and read (local and remote), shuffle write time, shuffle fetch wait, spill and GC time, and the compression settings in force.
+\end{itemize}
+
+\emph{Shuffle execution time} is the wall time of the stages that write or read shuffle data. \emph{Network traffic} is the sum of bytes received on \code{tailscale0} by both workers.
+
+% ------------------------------------------------------------------ 3
+\section{Dataset}
+\label{sec:dataset}
+
+The input is the English Wikipedia dump of 1 November 2026 (\code{pages-articles} parts 1--4, 1.62\,GB of bzip2; SHA-1 checked)~\cite{wikidumps}. \file{datasets/wiki/prepare_wiki.py} keeps main-namespace articles and strips templates, tables, references, file and category links, markup and headings. It writes one paragraph per line as \code{page\_id<TAB>title<TAB>text}. The corpus has 216,872 articles, 8.99 million paragraphs and 2.61\,GB of UTF-8 text.
+
+Natural-language text is used deliberately. Synthetic random data either does not compress at all or compresses unrealistically well, and either would distort the trade-off under study.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Datasets. Each is a prefix of the same ordered corpus, cut at a line boundary.}
+\label{tab:datasets}
+\begin{tabular}{lrrrr}
+\toprule
+Dataset & Bytes & Lines (paragraphs) & Articles & Words \\
+\midrule
+wiki-256m & 268,435,437 & 850,870 & 10,987 & 41.5\,M \\
+wiki-512m & 536,870,207 & 1,760,767 & 25,664 & 83.1\,M \\
+wiki-1g & 1,073,741,228 & 3,642,965 & 67,681 & 166.2\,M \\
+wiki-2g & 2,147,483,570 & 7,328,757 & 166,281 & 333.8\,M \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The four datasets (\cref{tab:datasets}) are nested prefixes of the same ordered corpus, cut at line boundaries, so no line is duplicated. Sizes stop at 2\,GiB because of the 20\,GB HDFS quota. With replication~2, the five storage variants of a 2\,GiB dataset plus its job output occupy about 15\,GB. The brief allows sizes to be chosen ``depending on the available infrastructure''. The 8× range spans the regimes that matter here: data that fits in executor memory and data that must spill.
+
+% ------------------------------------------------------------------ 4
+\section{Workloads}
+\label{sec:workloads}
+
+All three applications use the Spark DataFrame API, so all computation stays in the JVM and no Python workers are involved (\file{jobs/benchmark.py}). Each reads one storage variant of a dataset and writes its output with the same storage codec. The workloads were calibrated on the 2\,GiB dataset without compression before the campaign (\cref{tab:workloads}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Workloads. CPU share and data volumes are measured on the 2\,GiB dataset without compression (C0).}
+\label{tab:workloads}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{1.4cm} L >{\centering\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{3.3cm}}
+\toprule
+App & Profile & Logic & Executor CPU / run time & Input → shuffle → output \\
+\midrule
+\app{shufflecopy} & I/O-bound & Read every line, hash-repartition all of it by \code{page\_id}, write it back & 43\,\% & 2.1\,GB → 2.4\,GB → 2.1\,GB \\
+\addlinespace
+\app{textstats} & Balanced & Tokenise every paragraph to compute per-article word and paragraph counts; join the statistics back onto every paragraph (forced shuffle-merge join); write the enriched paragraphs & 71\,\% & 4.3\,GB (input read twice) → 2.4\,GB → 2.2\,GB; 1.9\,GB spilled \\
+\addlinespace
+\app{fingerprint} & CPU-bound & Eight rounds of SHA-256 over every paragraph, then a 256-bucket histogram & 92\,\% & 2.1\,GB → ≈0 → ≈0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A first candidate for the balanced profile, word count, was dropped. Map-side partial aggregation shrank its shuffle to 4\,\% of the input, and executor CPU was 87\,\% of run time, so it behaved as a second CPU-bound job. \Cref{sec:limits} characterises the three workloads with the campaign's own measurements.
+
+% ------------------------------------------------------------------ 5
+\section{Compression configurations and procedure}
+\label{sec:method}
+
+\subsection{Codecs}
+
+Compression can act at two places in a Spark job (\cref{fig:pipeline}): on the HDFS files the job reads and writes (storage level) and on the shuffle data exchanged between stages (communication level). \Cref{tab:codecs} lists the codec settings used at each level~\cite{snappy,lz4,rfc1952,rfc8878,sparkconf,hadoopcodecs}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw=black!50, rounded corners=2pt, minimum height=9mm, minimum width=19mm, align=center, font=\small},
+      arr/.style={-{Latex[length=2mm]}, thick, black!60},
+      codec/.style={font=\footnotesize\bfseries, text=accent}]
+    \node[box, fill=black!5] (hin)  {HDFS\\input};
+    \node[box, right=6mm of hin] (map) {map\\tasks};
+    \node[box, right=10mm of map, fill=black!5] (shuf) {shuffle files\\+ network};
+    \node[box, right=10mm of shuf] (red) {reduce\\tasks};
+    \node[box, right=6mm of red, fill=black!5] (hout) {HDFS\\output};
+    \draw[arr] (hin) -- (map);
+    \draw[arr] (map) -- (shuf);
+    \draw[arr] (shuf) -- (red);
+    \draw[arr] (red) -- (hout);
+    \node[codec, above=3mm of hin] {storage codec};
+    \node[codec, above=3mm of hout] {storage codec};
+    \node[codec, above=3mm of shuf] {shuffle codec};
+    \node[font=\footnotesize, below=4mm of hin, text width=24mm, align=center] {decompress on read};
+    \node[font=\footnotesize, below=4mm of shuf, text width=36mm, align=center] {compress on write,\\decompress on fetch};
+    \node[font=\footnotesize, below=4mm of hout, text width=24mm, align=center] {compress on write};
+  \end{tikzpicture}
+  \caption{Where the two levels of compression act in a Spark job that reads from and writes to HDFS.}
+  \label{fig:pipeline}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Codec settings at the two levels.}
+\label{tab:codecs}
+\begin{tabularx}{\textwidth}{l L L}
+\toprule
+Codec & Storage level (Hadoop codec in HDFS) & Communication level (Spark \code{spark.io.compression.codec}) \\
+\midrule
+none & uncompressed text & \code{spark.shuffle.compress=false}, \code{spark.shuffle.spill.compress=false} \\
+Snappy & \code{SnappyCodec} (snappy-java) & \code{snappy}, 32\,KiB blocks \\
+LZ4 & \code{Lz4Codec} (lz4-java) & \code{lz4}, 32\,KiB blocks (Spark's default) \\
+Gzip & \code{GzipCodec}, native zlib, default level 6 & not supported by Spark \\
+Zstandard & \code{ZStandardCodec}, native libzstd, level 3 & \code{zstd}, level 1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Spark's distribution does not ship \code{libhadoop.so}, and Hadoop's \code{ZStandardCodec} cannot run without it. The Spark image therefore copies the native library from the Hadoop 3.5.0 image; with it, gzip also uses native zlib.
+
+\subsection{Configuration matrix}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Compression configurations.}
+\label{tab:configs}
+\begin{tabular}{llll}
+\toprule
+Configuration & Storage & Shuffle & Instances \\
+\midrule
+C0 & none & off & 1 \\
+C1-$x$ & $x \in \{$snappy, lz4, gzip, zstd$\}$ & off & 4 \\
+C2-$y$ & none & $y \in \{$lz4, snappy, zstd$\}$ & 3 \\
+C3-$x$ & $x \in \{$snappy, lz4, zstd$\}$ & same codec $x$ & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:configs} gives 11 configurations × 3 applications × 4 sizes × 3 repetitions = 396 measured runs. At 2\,GiB, the differences between fast codecs and C0 turned out to be of the same order as the run-to-run noise, so \app{shufflecopy} and \app{textstats} received two more repetitions of all 11 configurations, run in a new shuffled order (44 runs, 440 in total). In addition, 20 \code{prepare} runs wrote each dataset once per storage codec.
+
+\subsection{Procedure}
+\label{sec:paired}
+
+\begin{description}[style=unboxed,leftmargin=0pt,itemsep=3pt]
+  \item[Storage variants.] For each size, the \code{prepare} job rewrote the uploaded text once per storage codec under \code{/data/wiki/<size>/<codec>}. Its duration and CPU give the in-cluster cost of compressing. Every variant has 16 part files (one per input split). All codecs here produce non-splittable files, so each file is read by exactly one task and every variant is read with the same 16-way parallelism.
+  \item[Fixed Spark settings.] Adaptive query execution is disabled, so that compressed shuffle sizes cannot change partition coalescing. \code{spark.rdd.compress} is off; Spark~4 turns it on by default. There are 16 shuffle partitions, and the event logs are compressed with zstd in every run alike.
+  \item[Cold reads.] Before each run, both workers flush and drop the page cache, so every run reads its input from disk.
+  \item[Order.] Sizes are processed one at a time so the data fits the HDFS quota. Within each size and repetition, the order of the 33 (application, configuration) runs is shuffled with a fixed seed, so slow drift on the shared host is not confounded with any configuration.
+  \item[Recording.] Each run is stored as one JSON file in \file{results/raw/}. \file{experiments/analyze.py} aggregates them as mean ± standard deviation over the repetitions.
+  \item[Paired comparison.] Each repetition runs every configuration of a size within one block of about 45 minutes, so slow changes in the host's speed affect all configurations of a repetition alike. At 2\,GiB, where the effects are smallest, each configuration is therefore also compared with the C0 run of the same repetition. The reported value is the geometric mean of the per-repetition speed-ups, with a 95\,\% $t$ interval on the log ratio (\file{experiments/report_tables.py}).
+\end{description}
+
+\subsection{Intrinsic codec benchmark}
+
+Section~4 of the brief asks first for the codecs' intrinsic characteristics. \file{experiments/codec_bench.py} compresses and decompresses the first 256\,MiB of the corpus in 4\,MiB chunks, five times per codec. It runs single-threaded, pinned to one vCPU of worker-1, so it uses the CPU the cluster runs on. It uses the same native libraries (zlib, libzstd, LZ4 frame, Snappy) at the levels used in the cluster, plus extra gzip and zstd levels for the trade-off curve.
+
+% ------------------------------------------------------------------ 6
+\section{Intrinsic codec characteristics}
+\label{sec:codecs}
+
+Results are in \file{results/codec_bench.json}, \cref{tab:bench} and \cref{fig:ratio,fig:tradeoff}. All times are for one vCPU of worker-1. The level-6 gzip and level-3 zstd rows are the levels used for storage in HDFS. Level-1 zstd is the level Spark uses for shuffle.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Intrinsic codec characteristics on the first 256\,MiB of the corpus, single thread on one vCPU of worker-1, five repetitions.}
+\label{tab:bench}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & & Space & \multicolumn{2}{c}{Throughput [MB/s]} & \multicolumn{2}{c}{CPU s per GB} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Codec (level) & Ratio & saved & compress & decompress & compressed & decompressed \\
+\midrule
+Snappy & 1.82 & 45\,\% & 403 & 844 & 2.5 & 1.2 \\
+LZ4 & 1.82 & 45\,\% & 440 & 1,566 & 2.3 & 0.6 \\
+zstd-1 & 2.65 & 62\,\% & 347 & 883 & 2.9 & 1.1 \\
+zstd-3 & 2.93 & 66\,\% & 219 & 802 & 4.6 & 1.3 \\
+zstd-9 & 3.27 & 69\,\% & 50 & 827 & 20.0 & 1.2 \\
+gzip-1 & 2.45 & 59\,\% & 108 & 296 & 9.2 & 3.4 \\
+gzip-6 & 2.89 & 65\,\% & 28 & 303 & 35.7 & 3.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\textwidth]{fig06_ratio_vs_codec.png}
+  \caption{Compression ratio per codec: intrinsic (codec benchmark) and achieved in HDFS.}
+  \label{fig:ratio}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig07_codec_tradeoff.png}
+  \caption{Intrinsic codec trade-off. Left: single-thread throughput against compression ratio (filled markers compress, hollow markers decompress). Right: CPU cost of compressing and decompressing one GB against compression ratio; lower right is the better trade-off. Error bars are ±1 standard deviation over five repetitions.}
+  \label{fig:tradeoff}
+\end{figure}
+
+The codecs fall into two groups.
+
+\begin{itemize}
+  \item \textbf{Fast codecs.} LZ4 and Snappy remove 45\,\% of the bytes at more than 400\,MB/s. They compress the text equally well. LZ4 decompresses twice as fast as Snappy.
+  \item \textbf{Dense codecs.} gzip-6 and zstd-3 remove about two thirds of the bytes. They differ sharply in cost. To reach the same ratio, gzip-6 compresses 8 times slower than zstd-3 and decompresses 2.6 times slower.
+\end{itemize}
+
+Zstandard is the best trade-off at every level. zstd-1 keeps 80\,\% of LZ4's compression speed and saves 62\,\% of the bytes instead of 45\,\%. zstd-9 compresses best of all. Zstandard decompresses at the same speed at every level, so a higher level costs only on write.
+
+The cluster confirms the benchmark. When the \code{prepare} job writes 256\,MiB, gzip-6 adds 9.8\,s of executor CPU over the uncompressed write, and the benchmark predicts 35.7\,s/GB × 0.27\,GB ≈ 9.6\,s. The ratios measured in HDFS are within 1\,\% of the benchmark: 1.81 for Snappy, 1.81 for LZ4, 2.89 for gzip and 2.92 for zstd. Inside Spark, Snappy and LZ4 run through Java libraries (snappy-java, lz4-java), so their absolute speeds may differ somewhat from these native figures.
+
+\Cref{fig:prepare} shows the same cost from the cluster's side: the time to write each storage variant once. At 2\,GiB, the uncompressed write took 49.6\,s, LZ4 47.9\,s, Snappy 52.8\,s, zstd 56.8\,s and gzip 87.8\,s (one run per point).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig12_prepare_cost.png}
+  \caption{Cost of writing each storage variant in the cluster (\code{prepare} runs, one run per point): write time, executor CPU and stored size in HDFS.}
+  \label{fig:prepare}
+\end{figure}
+
+% ------------------------------------------------------------------ 7
+\section{What limits each workload}
+\label{sec:limits}
+
+Whether compression can save time depends on what a job is waiting for, so the uncompressed runs (C0) are characterised first (\cref{fig:workloads,tab:limits}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig10_workload_characterisation.png}
+  \caption{Workload characterisation from the uncompressed runs (C0): executor CPU share of run time, worker disk and network bytes per byte of input, and worker CPU utilisation, for each dataset size.}
+  \label{fig:workloads}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Resource profile of the three workloads without compression (C0).}
+\label{tab:limits}
+\begin{tabular}{lcccc}
+\toprule
+App & \makecell{Executor CPU / run time\\(256\,MiB → 2\,GiB)} & \makecell{I/O wait per run\\2\,GiB} & \makecell{Disk bytes per\\input byte} & \makecell{Network bytes per\\input byte} \\
+\midrule
+\app{shufflecopy} & 0.28 → 0.41 & 5\,s & 5.3 & 1.6 \\
+\app{textstats} & 0.53 → 0.73 & 3\,s & 7.4 & 1.6 \\
+\app{fingerprint} & 0.76 → 0.91 & 1\,s & 1.1 & ≈\,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The three profiles separate as designed. \app{fingerprint} keeps its executors busy computing, while \app{shufflecopy} spends most of its task time off the CPU and moves five bytes through the disks for every byte of input. The CPU share of every job rises with size, because the fixed start-up cost of the application weighs less on longer runs.
+
+The off-CPU time of \app{shufflecopy} is not spent waiting for the disks. Across both workers, I/O wait stays at about 1\,s per run up to 1\,GiB and 5\,s at 2\,GiB, out of runs of 45\,s and 67\,s. The tasks wait instead on the HDFS write pipeline, which sends each output block to the other worker, and on shuffle fetches. On this cluster those transfers cross a virtual bridge at 287\,MB/s and are encrypted by WireGuard, so their cost shows up as CPU time outside the Spark tasks rather than as I/O wait. We did not profile the DataNode or the network stack separately, so this attribution is inferred from the counters, not measured directly. \Cref{sec:outside} shows that the CPU spent outside the executors tracks the bytes moved.
+
+One consequence matters for everything that follows. On the workers, the bytes that compression removes are cheap to move: the disks are virtual disks on the laptop's NVMe SSD, and the ``network'' between workers is a virtual bridge inside one host. Removing bytes saves little time unless the bytes are numerous enough to hit a real limit.
+
+% ------------------------------------------------------------------ 8
+\section{Storage compression: every codec saves space, but only fast codecs pay for it in time}
+\label{sec:storage}
+
+\subsection{Bytes saved}
+
+Storage compression reduces three kinds of traffic at once (\cref{fig:disk-storage}). The input read from HDFS shrinks by the codec's ratio. The output written to HDFS shrinks by the same ratio, on both replicas. And because the second replica of every output block is sent to the other worker, the network traffic shrinks too (\cref{tab:storage-bytes}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig04_disk_vs_size_storage.png}
+  \caption{Worker disk I/O against dataset size with storage compression (C1): bytes read and written (top) and average disk throughput (bottom).}
+  \label{fig:disk-storage}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Bytes saved by storage compression (C1) relative to C0. Ranges cover the four dataset sizes.}
+\label{tab:storage-bytes}
+\begin{tabular}{lccc}
+\toprule
+Storage codec (C1) & \makecell{Worker disk bytes\\\app{shufflecopy}} & \makecell{Worker disk bytes\\\app{textstats}} & \makecell{Network bytes\\\app{shufflecopy} / \app{textstats}} \\
+\midrule
+Snappy, LZ4 & −26 to −31\,\% & −27 to −38\,\% & −28 to −31\,\% \\
+zstd & −39 to −44\,\% & −39 to −49\,\% & −42 to −44\,\% \\
+gzip & −39 to −43\,\% & −34 to −52\,\% & −42 to −44\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Disk savings are smaller than the space saved in HDFS (45\,\% for the fast codecs, 65\,\% for the dense ones) because shuffle files and spills are not affected by the storage codec. For \app{fingerprint}, which writes almost nothing, the disk saving equals the input saving: 28--42\,\% with the fast codecs and 39--61\,\% with the dense ones.
+
+\subsection{CPU added}
+\label{sec:storage-cpu}
+
+The CPU cost of storage compression is predictable from the codec benchmark (\cref{fig:cpu,fig:cpu-overhead}). For each run, the predicted cost is the number of bytes read multiplied by the decompression cost per byte, plus the number of bytes written multiplied by the compression cost per byte. The prediction and the measurement agree closely for gzip (\cref{tab:gzip-cpu}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Executor CPU added by gzip-6 storage compression, predicted from the codec benchmark and measured in the cluster.}
+\label{tab:gzip-cpu}
+\begin{tabular}{lccc}
+\toprule
+Predicted / measured & 256\,MiB & 1\,GiB & 2\,GiB \\
+\midrule
+\app{shufflecopy} & 10.5 / 10.5\,s & 41.9 / 43.5\,s & 83.8 / 88.9\,s \\
+\app{textstats} & 11.6 / 10.7\,s & 46.6 / 49.7\,s & 93.1 / 97.3\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig03_cpu_vs_size.png}
+  \caption{Executor CPU time against dataset size with storage (C1, top), shuffle (C2, middle) and both (C3, bottom) compression. Grey is the C0 baseline.}
+  \label{fig:cpu}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig03b_cpu_overhead_vs_size.png}
+  \caption{CPU overhead of compression relative to C0, for executor CPU (top) and for whole-worker busy CPU, including the DataNode and the operating system (bottom). Positive values mean more CPU than without compression.}
+  \label{fig:cpu-overhead}
+\end{figure}
+
+Almost all of gzip's cost comes from compressing the output, since writing costs 35.7\,s/GB against 3.3\,s/GB for reading. In relative terms, gzip adds 120--240\,\% to the executor CPU of \app{shufflecopy}, 37--62\,\% to that of \app{textstats}, and 0--3\,\% to that of \app{fingerprint}. The fast codecs add at most 24\,\%, within the run-to-run noise of executor CPU on this host (about ±10\,s at 2\,GiB). zstd adds about twice what the benchmark predicts: 23\,s against 13\,s for \app{shufflecopy} at 2\,GiB. A plausible cause is the small buffers through which Hadoop's \code{ZStandardCodec} calls libzstd, but we did not test it. \Cref{sec:costmodel} narrows the excess down to Hadoop's codec path.
+
+\subsection{Time}
+
+Execution time follows from the two previous subsections (\cref{fig:time-storage}; full tables in \cref{app:tables}). gzip is slower than no compression for every job that writes data, and its penalty grows with size: \app{shufflecopy} takes 2.4\,s longer at 256\,MiB, 8.3\,s at 512\,MiB, 18\,s at 1\,GiB and 34\,s at 2\,GiB (speed-up 0.94, 0.82, 0.71, 0.66). gzip was slower than C0 in every one of the five paired repetitions at 2\,GiB, for both data-moving jobs. zstd brings \app{shufflecopy} to 0.89 at 1\,GiB and 1.00 at 2\,GiB. LZ4 and Snappy stay within the noise up to 1\,GiB, at 0.97--1.07. At 2\,GiB they make \app{shufflecopy} faster in four of five repetitions, by 6\,\% (LZ4, 95\,\% CI 0.96--1.17) and 5\,\% (Snappy, 1.00--1.12). On \app{textstats} they stay neutral, at 1.02 and 0.99.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig01_time_vs_size_storage.png}
+  \caption{Execution time against dataset size with storage compression (C1; shuffle uncompressed).}
+  \label{fig:time-storage}
+\end{figure}
+
+\app{fingerprint} is unaffected: every storage codec stays between 0.94 and 1.03 at every size, within one standard deviation of C0. Storage codecs add 0--8\,\% to its executor CPU at 2\,GiB, within the noise, against 180\,s of hashing.
+
+% ------------------------------------------------------------------ 9
+\section{Shuffle compression: half the shuffle bytes, a small share of the run}
+\label{sec:shuffle}
+
+Shuffle compression acts on a smaller share of the traffic than storage compression (\cref{fig:time-shuffle,fig:net-shuffle,fig:shuffle-time}). With LZ4 or Snappy, the shuffle data written by \app{shufflecopy} and \app{textstats} falls from 2.4\,GB to 1.3\,GB at 2\,GiB, and with zstd to 0.9\,GB. But only the half of the shuffle that is fetched from the other worker crosses the network, and the output's replication traffic is unchanged. Network bytes therefore fall by only 14--18\,\% with Snappy or LZ4 and by 22--23\,\% with zstd.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig05_network_vs_size_shuffle.png}
+  \caption{Network traffic against dataset size with shuffle compression (C2): bytes received on the Tailscale interface (top), shuffle bytes written (middle) and average network throughput (bottom).}
+  \label{fig:net-shuffle}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig11_shuffle_time_vs_size.png}
+  \caption{Shuffle execution time against dataset size with shuffle compression (C2): wall time of the shuffle stages (top) and shuffle write time plus fetch wait (bottom).}
+  \label{fig:shuffle-time}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig02_time_vs_size_shuffle.png}
+  \caption{Execution time against dataset size with shuffle compression (C2; storage uncompressed).}
+  \label{fig:time-shuffle}
+\end{figure}
+
+The time saved is correspondingly small. Shuffle fetch wait averages less than 1.5\,s per run in every undisturbed configuration, so there is little waiting for the codec to remove. Up to 1\,GiB, every shuffle codec is within the noise or slightly slower (0.93--1.03). At 2\,GiB, \app{textstats} spills 1.9\,GB to disk in its sort-merge join, and shuffle compression also compresses the spill (to 1.0\,GB with LZ4 and 0.7\,GB with zstd). Halving the spill did not make \app{textstats} faster: the shuffle codecs reach 0.95--0.99, and each was slower than C0 in at least three of five repetitions. On \app{shufflecopy}, LZ4 reaches 1.08 (95\,\% CI 0.93--1.25) and Snappy 1.04, faster in four and two of five repetitions. The extra CPU is modest, at 1--10\,\% for \app{textstats} and 2--25\,\% for \app{shufflecopy}.
+
+Storage compression turns out to save more network traffic than shuffle compression on this cluster: 28--44\,\% against 14--23\,\% for the two shuffle-heavy jobs. HDFS replication moves more bytes between the workers than the shuffle does, and only storage compression shrinks it.
+
+% ------------------------------------------------------------------ 10
+\section{Combining both levels: fast codecs add up, dense codecs compound their CPU}
+\label{sec:combined}
+
+When both levels use the same codec (C3), the byte savings add up. Network traffic falls by 44--47\,\% with Snappy or LZ4 and by 63--66\,\% with zstd, and disk traffic by 36--53\,\% and 55--71\,\%. Whether the time adds up depends on the codec (\cref{fig:config,fig:config-size}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig08_time_vs_config.png}
+  \caption{Execution time per compression configuration at 2\,GiB, the largest dataset size. Bars are ordered C1, C2, C3 within each codec.}
+  \label{fig:config}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Fast codecs.} C3-Snappy and C3-LZ4 run at least as fast as the better of their single-level configurations. At 2\,GiB they are the two fastest configurations for \app{shufflecopy}. C3-LZ4 is the only configuration in the study whose gain is resolved within the noise: 1.10 (95\,\% CI 1.07--1.14), faster than C0 in all five repetitions. C3-Snappy reaches 1.09 (0.95--1.25). On \app{textstats} both stay neutral, at 1.01--1.02.
+  \item \textbf{zstd.} C3-zstd is slower than either level alone. On \app{textstats} it reaches 0.96 at 512\,MiB, 0.95 at 1\,GiB and 0.91 at 2\,GiB (95\,\% CI 0.84--0.98, slower than C0 in all five repetitions), while at 2\,GiB storage zstd alone reaches 0.98 and shuffle zstd alone 0.99. Its executor CPU is 30\,\% above C0 at 2\,GiB, against 17\,\% for C1-zstd and 5\,\% for C2-zstd. Compressing the same data at two stages with a dense codec spends more CPU than the second stage saves in bytes. On \app{shufflecopy} the same CPU cost (+81\,\%) was offset by the bytes saved, and C3-zstd stayed neutral (0.98).
+\end{itemize}
+
+So combining can degrade performance, but only with a codec whose CPU cost is already near the break-even point. With fast codecs, combining was never measurably worse than the better single level.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig08b_time_vs_config_by_size.png}
+  \caption{Execution time per compression configuration, for every application and dataset size.}
+  \label{fig:config-size}
+\end{figure}
+
+% ------------------------------------------------------------------ 11
+\section{Dataset size: compression pays only once the data exceeds memory}
+\label{sec:size}
+
+\Cref{fig:speedup} shows how the speed-up evolves with size. Up to 1\,GiB, the two jobs that move data behave alike; at 2\,GiB they part ways.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig13_speedup_vs_size.png}
+  \caption{Speed-up versus C0 as the dataset grows, for storage (C1, top), shuffle (C2, middle) and both (C3, bottom) compression. Values above 1 are faster than without compression.}
+  \label{fig:speedup}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Up to 1\,GiB}, no configuration is measurably faster than C0. The data of each executor fits in its memory and in the page cache, the disks and the link between workers are never saturated, and every codec only adds CPU. The best a fast codec achieves is break-even; zstd and gzip are slower.
+  \item \textbf{At 2\,GiB}, the input of each executor (1\,GiB) is twice its heap, and \app{shufflecopy} turns positive. All six fast-codec configurations make it faster on average, by 4--10\,\%, and each is faster than C0 in at least two, mostly four or five, of five repetitions (\cref{tab:a-paired}). Only C3-LZ4 is resolved on its own; the others have 95\,\% intervals that reach below~1. The consistent direction across six configurations is the stronger evidence, with the caveat that they share the same C0 runs.
+  \item \textbf{\app{textstats} does not turn positive at 2\,GiB}, although it spills 1.9\,GB and moves 7.4 bytes through the disks per input byte. Its fast-codec configurations stay at 0.95--1.02. Its executors are busy computing 73\,\% of their run time against 41\,\% for \app{shufflecopy}, so the CPU a codec adds weighs as much as the I/O it removes. This is the profile difference the workloads were designed to expose, now visible at the one size where I/O starts to matter. \Cref{sec:whyworkloads} breaks it down.
+  \item \textbf{gzip's penalty grows with size} at every size. Its CPU cost is proportional to the bytes written, while the I/O it saves is not yet the bottleneck.
+\end{itemize}
+
+The trend implies that, for an I/O-bound job, the break-even point lies near the size at which its data exceeds executor memory. Larger datasets, which the 20\,GB quota did not allow, would be needed to tell whether the gains keep growing and whether the balanced job eventually follows.
+
+
+
+\input{sec_overhead_workloads.tex}
+
+% ------------------------------------------------------------------ 14
+\section{Answers to the questions of the brief}
+\label{sec:answers}
+
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+  \item \textbf{Which codec offers the best trade-off between compression ratio and CPU cost?} Zstandard. At level 3 it reaches gzip-6's ratio (2.93 against 2.89) with one eighth of the compression CPU and 2.6 times the decompression speed. At level 1 it keeps 80\,\% of LZ4's speed and removes 62\,\% of the bytes instead of 45\,\%. On this cluster, however, the job that ran fastest used LZ4 or Snappy, because CPU was scarcer than bytes. gzip-6 is the worst trade-off: its compression CPU was the largest added cost in the whole study.
+  \item \textbf{Does compression systematically improve I/O-bound applications?} No. The I/O-bound \app{shufflecopy} was never faster up to 1\,GiB, and gzip made it take 6--48\,\% longer at every size. At 2\,GiB, every fast-codec configuration made it faster on average, by 4--10\,\%, and LZ4 at both levels was faster in all five repetitions (1.10, 95\,\% CI 1.07--1.14). Compression helps an I/O-bound job only when its I/O is actually the bottleneck. Here, the disks and the link between workers were fast relative to two executor cores. \Cref{sec:whyworkloads} shows the mechanism: a job's time changes by half the CPU a codec adds to its tasks minus the waiting it removes, and only at 2\,GiB did \app{shufflecopy} have enough waiting to remove.
+  \item \textbf{What is its effect on CPU-bound applications?} None that we could measure. \app{fingerprint} stayed within 0.94--1.03 of C0 with every configuration at every size, because decompressing its input adds only a few seconds to 180\,s of hashing. Storage compression still saved 28--61\,\% of its disk reads and of its HDFS space.
+  \item \textbf{How does the impact evolve with dataset size?} The costs grow linearly with size; the benefits appear only once the data exceeds memory. Below 1\,GiB, every codec was neutral or harmful. At 2\,GiB, where each executor holds twice its heap, the fast codecs made the I/O-bound job 4--10\,\% faster, while the balanced job stayed neutral despite spilling and gzip's penalty kept growing to 34\,s per run.
+  \item \textbf{Is the benefit greater for storage or for network?} For storage, on both counts. Storage codecs removed 26--61\,\% of disk traffic and 28--44\,\% of network traffic, because HDFS replication carries more bytes between workers than the shuffle does. Shuffle codecs removed 9--33\,\% of disk traffic and 14--23\,\% of network traffic. Neither translated into much time, because neither resource was saturated.
+  \item \textbf{Can combining both levels degrade performance?} Yes, with a dense codec. C3-zstd was slower on \app{textstats} than storage zstd or shuffle zstd alone at every size from 512\,MiB. At 2\,GiB it reached 0.91 against 0.98--0.99 and was slower than C0 in all five repetitions, because it adds CPU at two stages. With Snappy or LZ4, combining was never measurably worse than the better single level.
+  \item \textbf{In which cases is it better to disable compression?} In four cases. Disable it for CPU-bound jobs, which gain nothing in time; keep storage compression only if the space matters. Disable it for data that fits in executor memory, where no codec was faster. Do not use gzip for data that is written often; keep it at most for cold archives that are written once and rarely read. And do not use a dense codec at both levels.
+\end{enumerate}
+
+% ------------------------------------------------------------------ 13
+\section{Threats to validity}
+\label{sec:threats}
+
+The limitations are ordered by how much they could change the conclusions.
+
+\begin{description}[style=unboxed,leftmargin=0pt,itemsep=3pt]
+  \item[Small, virtualised cluster.] Both workers are KVM guests on one laptop with 2 vCPUs each, and their ``network'' is a virtual bridge. On a cluster with real disks and a real network, I/O is slower relative to CPU and compression would pay at smaller sizes. The direction of the conclusions should carry over, but the break-even size will not.
+  \item[Narrow size range.] The 20\,GB HDFS quota capped the datasets at 2\,GiB. The turning point appears only at the largest size, so we cannot say how far the gains grow.
+  \item[Few repetitions, noisy host.] The host also runs the monitoring and, at times, other work. The executor CPU of a deterministic job varies by up to 25\,\% between repetitions (144--181\,s for \app{textstats} C0 at 2\,GiB), which points to changes in the laptop's CPU clock rather than in the work. The host also drifted: repetitions 4 and 5 at 2\,GiB ran at night, and runs were on average 11--13\,\% faster than in repetitions 1--3. Because each repetition contains every configuration, the paired comparison removes this drift, and paired and unpaired speed-ups agree within 0.004. Even so, with five repetitions the 95\,\% interval of a single configuration spans ±4--16\,\%, so most fast-codec effects are reported as ``within the noise'' and only C3-LZ4 on \app{shufflecopy} is resolved on its own.
+  \item[Disturbed runs.] In the first three repetitions, three runs at 2\,GiB showed I/O wait more than three times their group median and above 10\,s. In the worst, \app{textstats} C0, I/O wait was 164\,s against 4--6\,s in its repetitions, an external disturbance on the host disk. These runs were repeated, and the originals are kept in \file{results/superseded/}. The repeats ran later, on a quieter host, and were faster than their original repetitions; \app{textstats} C0 took 122.7\,s against 142.5\,s and 151.5\,s. Replacing single runs under different conditions can bias a configuration, which is one reason the two extra repetitions at 2\,GiB cover all configurations at once. In repetition 4, three consecutive runs (\app{shufflecopy} C1-gzip and C1-LZ4, \app{textstats} C1-LZ4) again showed 23--43\,s of I/O wait. They were kept rather than repeated, to avoid the same bias, and their durations lie within their configurations' range. Excluding them changes no conclusion; C1-LZ4 on \app{shufflecopy} then moves from 1.06 (0.96--1.17) to 1.09 (1.01--1.18).
+
+  During the 512\,MiB campaign, leftover calibration output filled the HDFS quota, and seven \app{shufflecopy} runs and one \code{prepare} job had failed (retried) tasks. The size was re-prepared from a fresh upload and those seven runs were repeated; the originals are kept with the others. The retries had slowed the uncompressed runs, and with them the fast storage codecs looked 3--5\,\% faster than C0. After the repeat, that difference vanished (0.98--1.00).
+  \item[CPU attribution.] The CPU outside the executors (\cref{sec:outside}) is the difference between the node counters and the Spark executor counters, not a per-process measurement. It includes a background (JVM threads, the driver, monitoring) that grows with run time, so only its variation across configurations is interpreted, and the split between DataNode, kernel and WireGuard is not known.
+  \item[Network accounting.] Network bytes are counted on the Tailscale interface and include HDFS replication, not only shuffle traffic. For \app{fingerprint}, which moves less than 1\,MB, a single non-local task can raise the count 50-fold, so its network percentages are not meaningful and are not discussed.
+  \item[Generic CPU model.] The VMs expose a generic QEMU CPU, which may hide instruction-set extensions that some codecs use. The single-threaded codec benchmark ran on the same virtual CPU, so in-cluster and benchmark figures are comparable, but absolute speeds would be higher on bare metal.
+  \item[Driver placement.] The Spark driver runs on worker-1, outside the resource slice. It is idle during the tasks, but it shares the VM's two vCPUs.
+  \item[Codec levels fixed.] Each codec ran at one level in the cluster (zstd-3 for storage, zstd-1 for shuffle, gzip-6). The codec benchmark covers the other levels.
+\end{description}
+
+% ------------------------------------------------------------------ 14
+\section{Conclusions}
+\label{sec:conclusions}
+
+Nothing in these measurements makes sense except in the light of what limits the job. Compression always removes bytes, and on this text it removed 45--66\,\% of them. It saves time only when moving those bytes costs more than compressing them. On a cluster with two executor cores and fast virtual disks, that happened only once a dataset was larger than executor memory, and only for the job that spent most of its time moving data. The balanced job, which spilled more than any other, still gained nothing, because its executors were mostly computing.
+
+Three practical rules follow.
+
+\begin{enumerate}[itemsep=3pt]
+  \item \textbf{Use a fast codec (LZ4 or Snappy) for shuffle and for data that is read and rewritten often.} It never cost measurable time, it reduced the total CPU of the workers on jobs that move data, and it made the I/O-bound job up to 10\,\% faster at the largest size.
+  \item \textbf{Use Zstandard for storage when space matters}, because it matches gzip's ratio at a fraction of the CPU.
+  \item \textbf{Avoid gzip on any path that writes data}, because its CPU cost grew with every gigabyte and made the I/O-bound job take up to 48\,\% longer.
+\end{enumerate}
+
+The study's main limit is scale. With larger datasets or a cluster whose network and disks are real, the gains of the fast codecs should appear earlier and grow larger. Testing that would require more HDFS space than the 20\,GB quota allowed.
+
+% ------------------------------------------------------------------ references
+\begin{thebibliography}{9}
+\small
+\bibitem{sparkconf} The Apache Software Foundation. \emph{Spark Configuration}. Apache Spark documentation. \url{https://spark.apache.org/docs/latest/configuration.html}
+\bibitem{hadoopcodecs} The Apache Software Foundation. \emph{Native Libraries Guide}. Apache Hadoop documentation. \url{https://hadoop.apache.org/docs/current/hadoop-project-dist/hadoop-common/NativeLibraries.html}
+\bibitem{snappy} Google. \emph{Snappy, a fast compressor/decompressor}. \url{https://github.com/google/snappy}
+\bibitem{lz4} Y.~Collet. \emph{LZ4 -- Extremely fast compression}. \url{https://github.com/lz4/lz4}
+\bibitem{rfc1952} P.~Deutsch. \emph{GZIP file format specification version 4.3}. RFC 1952, IETF, 1996.
+\bibitem{rfc8878} Y.~Collet and M.~Kucherawy. \emph{Zstandard Compression and the `application/zstd' Media Type}. RFC 8878, IETF, 2021.
+\bibitem{wikidumps} Wikimedia Foundation. \emph{Wikimedia database dumps}. \url{https://dumps.wikimedia.org/}
+\end{thebibliography}
+
+% ------------------------------------------------------------------ appendix
+\clearpage
+\appendix
+\section{Full result tables}
+\label{app:tables}
+
+The tables are generated by \file{experiments/report_tables.py} from the aggregated results (\file{results/summary/tables.md}). Values are mean ± standard deviation over the repetitions (five for \app{shufflecopy} and \app{textstats} at 2\,GiB, three otherwise). ``vs C0'' tables are relative to C0 of the same application and size.
+
+\input{appendix_tables.tex}
+
+\end{document}

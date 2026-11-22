@@ -25,7 +25,10 @@ services:
       HDFS-SITE.XML_dfs.replication: ${HDFS_REPLICATION:-2}
       HDFS-SITE.XML_dfs.client.use.datanode.hostname: "true"
       HDFS-SITE.XML_dfs.datanode.use.datanode.hostname: "true"
-      HDFS-SITE.XML_dfs.datanode.data.dir: file:///opt/hadoop/data/dfs/data
+      # Worker volumes are tagged SSD (a placement label, not the hardware). With the ALL_SSD
+      # storage policy on /data, /results and /spark-events, the NameNode keeps experiment blocks
+      # on the workers and never on node332, whose DataNode is only reachable through a slow relay.
+      HDFS-SITE.XML_dfs.datanode.data.dir: "[${DATANODE_STORAGE_TYPE:-SSD}]file:///opt/hadoop/data/dfs/data"
       HDFS-SITE.XML_dfs.datanode.hostname: ${NODE_TS_IP:?Set NODE_TS_IP}
       HDFS-SITE.XML_dfs.datanode.address: ${NODE_TS_IP:?Set NODE_TS_IP}:9866
       HDFS-SITE.XML_dfs.datanode.http.address: ${NODE_TS_IP:?Set NODE_TS_IP}:9864

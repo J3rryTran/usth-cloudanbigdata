@@ -1,0 +1,188 @@
+% Sections 12 and 13: where the compression overhead comes from, and why the workloads
+% respond differently. Numbers from experiments/overhead_analysis.py (results/summary/overhead.md).
+
+% ------------------------------------------------------------------ 12
+\section{Where the compression overhead comes from}
+\label{sec:overhead}
+
+\Cref{sec:storage,sec:shuffle,sec:combined} report the CPU that each configuration adds inside the Spark executors. That is only one side of the account. This section covers all the CPU the workers spend, using \file{experiments/overhead_analysis.py} on the aggregated runs (output in \file{results/summary/overhead.md}). Two quantities are derived for each run:
+
+\begin{itemize}
+  \item the \emph{CPU outside the executors}: the busy CPU time of both worker VMs minus the executor CPU of the Spark tasks;
+  \item the \emph{off-CPU task time}: the executor run time minus the executor CPU time, that is, the time tasks were running but not computing.
+\end{itemize}
+
+\subsection{Inside the executors: the codec cost model}
+\label{sec:costmodel}
+
+The codec benchmark (\cref{sec:codecs}) predicts the codec work of each run. For storage compression, the prediction is the uncompressed bytes read from HDFS times the decompression cost per byte, plus the uncompressed bytes written times the compression cost per byte. For shuffle compression, it is the uncompressed shuffle and spill bytes times the cost of compressing and decompressing them once. \Cref{tab:costmodel} compares the prediction with the measurement.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Executor CPU added by each configuration relative to C0: predicted from the single-thread codec benchmark and measured in the cluster. The last column summarises the ratio over all four sizes and both data-moving jobs.}
+\label{tab:costmodel}
+\begin{tabular}{lccc}
+\toprule
+ & \app{shufflecopy}, 2\,GiB & \app{textstats}, 2\,GiB & Measured / predicted, all sizes \\
+Config & predicted / measured [s] & predicted / measured [s] & median (range) \\
+\midrule
+C1-snappy & 7.9 / 6.5 & 10.6 / 13.5 & 0.90 (0.71--1.28) \\
+C1-lz4 & 6.2 / 3.6 & 7.8 / 4.7 & 0.60 (0.28--1.72) \\
+C1-gzip & 83.8 / 88.9 & 93.1 / 97.3 & 1.02 (0.92--1.07) \\
+C1-zstd & 12.5 / 23.0 & 15.5 / 26.2 & 1.68 (0.95--2.23) \\
+\addlinespace
+C2-snappy & 8.7 / 2.8 & 15.6 / 13.0 & 0.79 (0.32--1.13) \\
+C2-lz4 & 6.9 / 0.8 & 12.4 / 9.3 & 0.66 (0.11--1.61) \\
+C2-zstd & 9.5 / 5.6 & 17.1 / 7.7 & 0.72 (0.45--1.64) \\
+\addlinespace
+C3-snappy & 16.5 / 10.1 & 26.2 / 12.1 & 0.68 (0.46--0.96) \\
+C3-lz4 & 13.1 / 6.6 & 20.2 / 12.8 & 0.60 (0.36--0.86) \\
+C3-zstd & 22.0 / 30.1 & 32.6 / 46.9 & 1.29 (1.19--1.44) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three patterns stand out.
+
+\begin{itemize}
+  \item \textbf{gzip matches the model at every size} (0.92--1.07). Its cost is almost entirely the compression of the output, which is pure codec work.
+  \item \textbf{Fast codecs and shuffle codecs cost less than predicted}, typically 60--90\,\% of it. Two effects may contribute, and the measurements cannot separate them. Spark runs Snappy and LZ4 through Java bindings, whose speed differs from the native benchmark. And a task that writes fewer bytes also spends less of its own CPU on writing them (system calls, checksums, buffer copies). The predicted cost of a fast codec is only a few seconds per run, so the ratio is noisy at small sizes.
+  \item \textbf{Storage zstd costs more than predicted}, 1.7 times at the median and up to 2.2 times, and C3-zstd inherits the excess. Shuffle zstd, which Spark runs through its own zstd binding, stays below its prediction (0.72). The excess is therefore specific to Hadoop's \code{ZStandardCodec} path, not to the zstd algorithm. This is consistent with the buffer hypothesis of \cref{sec:storage-cpu} but does not prove it.
+\end{itemize}
+
+\subsection{Outside the executors: compression also removes CPU}
+\label{sec:outside}
+
+The executors are not the main CPU consumer on the workers. Without compression at 2\,GiB, \app{shufflecopy} used 37\,s of executor CPU and 125\,s of CPU outside the executors, 3.4 times as much. That CPU goes to the DataNodes, the kernel's disk and network paths, WireGuard encryption of every byte exchanged between workers, the driver, and the background activity of the JVMs and the VMs. Part of it is a background that grows with the length of the run. The rest follows the bytes moved: across the 11 configurations of a job and size, the CPU outside the executors rises by 2.9--6.1\,s per GB of disk and network traffic (linear fit for \app{shufflecopy} and \app{textstats} at each size, $R^2$ 0.74--0.96). gzip shows that bytes, not run time, drive it. C1-gzip ran 51\,\% longer than C0 on \app{shufflecopy}, yet used 24\,s less CPU outside the executors.
+
+Every byte a codec removes therefore saves CPU elsewhere on the worker, and the net cost of compression is smaller than its executor cost (\cref{tab:budget}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Worker CPU relative to C0 at 2\,GiB, in seconds per run, split into executor CPU, CPU outside the executors, and the total of both workers.}
+\label{tab:budget}
+\begin{tabular}{lccc}
+\toprule
+Config & \app{shufflecopy} & \app{textstats} & \app{fingerprint} \\
+ & \multicolumn{3}{c}{executors / outside / total [s]} \\
+\midrule
+C1-snappy & +6 / −20 / −14 & +13 / −15 / −1 & +6 / +2 / +9 \\
+C1-lz4 & +4 / −21 / −18 & +5 / −19 / −14 & +7 / +6 / +13 \\
+C1-gzip & +89 / −24 / +65 & +97 / −24 / +73 & +5 / −2 / +3 \\
+C1-zstd & +23 / −31 / −8 & +26 / −29 / −3 & +14 / +5 / +19 \\
+\addlinespace
+C2-snappy & +3 / −12 / −9 & +13 / −1 / +12 & −1 / −2 / −2 \\
+C2-lz4 & +1 / −16 / −16 & +9 / −4 / +5 & −0 / −1 / −1 \\
+C2-zstd & +6 / −14 / −9 & +8 / −12 / −5 & −1 / −5 / −5 \\
+\addlinespace
+C3-snappy & +10 / −33 / −23 & +12 / −30 / −18 & +2 / +1 / +3 \\
+C3-lz4 & +7 / −29 / −23 & +13 / −27 / −14 & +4 / +5 / +9 \\
+C3-zstd & +30 / −40 / −10 & +47 / −30 / +17 & +16 / +8 / +24 \\
+\midrule
+C0 (absolute) & 37 / 125 / 162 & 158 / 153 / 311 & 179 / 161 / 340 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{On the two data-moving jobs, fast codecs reduce the total CPU of the workers.} C3-LZ4 and C3-Snappy save 23\,s on \app{shufflecopy} (14\,\% of its 162\,s) and 14--18\,s on \app{textstats}. zstd roughly breaks even (−3 to −10\,s), except C3-zstd on \app{textstats} (+17\,s). Only gzip clearly adds CPU, 65--73\,s, because its compression costs several times what its bytes save.
+  \item \textbf{Shuffle compression on \app{textstats} is the exception among fast codecs} (+5 to +12\,s). Much of its codec work goes into the 1.9\,GB spill, which stays on the executor's local disk, so compressing it saves little CPU elsewhere.
+  \item \textbf{\app{fingerprint} moves almost no data}, so nothing is saved outside the executors, and every storage codec adds 3--24\,s in total.
+\end{itemize}
+
+For a data-moving job, the overhead of a fast codec is therefore not a net CPU cost but a shift: a few seconds more in the executors and 12--33\,s less in the DataNodes and the kernel. That shift does not by itself make a job faster. On these two jobs the workers were busy only 54--59\,\% of the time, so the CPU saved outside the executors was mostly spare capacity. What makes a job faster is the waiting removed from its tasks (\cref{sec:whyworkloads}).
+
+\subsection{Memory and garbage collection}
+
+Compression had no measurable memory cost. At 2\,GiB, the peak memory used on the busiest worker varied across the 11 configurations by at most 0.04\,GiB for \app{shufflecopy} (1.39--1.43\,GiB) and \app{textstats} (1.69--1.73\,GiB), and by 0.15\,GiB for \app{fingerprint} (1.53--1.68\,GiB). JVM garbage-collection time stayed within 1.6--2.2\,s, 3.4--4.2\,s and 11.1--11.8\,s per run respectively. C0 lies within each of these ranges. The codecs work on small blocks (32\,KiB for Spark's shuffle codecs), which are negligible against a 512\,MiB heap.
+
+% ------------------------------------------------------------------ 13
+\section{Why the workloads respond differently}
+\label{sec:whyworkloads}
+
+\subsection{Run time is CPU added against waiting removed}
+
+Each executor has one core, so a task is at any moment either computing or waiting, and the two executors run in parallel. A configuration can therefore change wall time only by changing the executor CPU of the tasks or their off-CPU time, and the change in wall time should be about half the sum of the two:
+\begin{equation}
+  \Delta t_{\text{wall}} \;\approx\; \tfrac{1}{2}\left(\Delta \text{CPU}_{\text{exec}} + \Delta t_{\text{off-CPU}}\right).
+  \label{eq:time}
+\end{equation}
+The measurements follow this closely. Over all 120 combinations of application, size and configuration, \cref{eq:time} predicts the change in wall time against C0 with $R^2 = 0.987$ and a median error of 0.4\,s. The effect of any configuration thus reduces to two numbers: the CPU it adds to the tasks and the waiting it removes from them (\cref{tab:timedecomp}).
+
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Change relative to C0 at 2\,GiB, in seconds: executor CPU ($\Delta$CPU), off-CPU task time ($\Delta$off), wall time predicted by \cref{eq:time} (pred.) and measured wall time (meas.).}
+\label{tab:timedecomp}
+\begin{tabular}{l rrrr rrrr rrrr}
+\toprule
+ & \multicolumn{4}{c}{\app{shufflecopy}} & \multicolumn{4}{c}{\app{textstats}} & \multicolumn{4}{c}{\app{fingerprint}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+Config & $\Delta$CPU & $\Delta$off & pred. & meas. & $\Delta$CPU & $\Delta$off & pred. & meas. & $\Delta$CPU & $\Delta$off & pred. & meas. \\
+\midrule
+C1-snappy & +6.5 & −13.9 & −3.7 & −3.4 & +13.5 & −13.1 & +0.2 & +1.2 & +6.4 & −1.3 & +2.5 & +4.1 \\
+C1-lz4 & +3.6 & −11.5 & −4.0 & −4.0 & +4.7 & −11.4 & −3.4 & −3.0 & +6.9 & −0.8 & +3.0 & +4.3 \\
+C1-gzip & +88.9 & −22.0 & +33.5 & +34.2 & +97.3 & −23.0 & +37.1 & +37.6 & +4.8 & −1.6 & +1.6 & +3.7 \\
+C1-zstd & +23.0 & −21.9 & +0.5 & −0.1 & +26.2 & −20.6 & +2.8 & +2.5 & +13.9 & −1.1 & +6.4 & +7.3 \\
+\addlinespace
+C2-snappy & +2.8 & −7.2 & −2.2 & −2.9 & +13.0 & −0.9 & +6.0 & +7.2 & −0.6 & −0.5 & −0.5 & −0.5 \\
+C2-lz4 & +0.8 & −8.1 & −3.7 & −4.8 & +9.3 & −2.9 & +3.2 & +4.0 & −0.4 & −0.4 & −0.4 & −1.0 \\
+C2-zstd & +5.6 & −5.4 & +0.1 & −0.5 & +7.7 & −3.9 & +1.9 & +2.0 & −0.7 & +1.2 & +0.3 & −1.0 \\
+\addlinespace
+C3-snappy & +10.1 & −18.9 & −4.4 & −5.5 & +12.1 & −17.3 & −2.6 & −2.9 & +2.4 & −1.2 & +0.6 & +1.9 \\
+C3-lz4 & +6.6 & −18.0 & −5.7 & −6.3 & +12.8 & −16.1 & −1.6 & −1.9 & +3.7 & −0.7 & +1.5 & +3.9 \\
+C3-zstd & +30.1 & −25.3 & +2.4 & +1.6 & +46.9 & −23.0 & +12.0 & +12.9 & +15.7 & −0.6 & +7.6 & +7.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+gzip on \app{shufflecopy} illustrates the balance. It adds 88.9\,s of task CPU and removes 22.0\,s of waiting, so the run should take (88.9 − 22.0)/2 ≈ 33.5\,s longer; it took 34.2\,s longer. C3-LZ4 adds 6.6\,s and removes 18.0\,s, and the run was 6.3\,s shorter. Every codec removes waiting; whether a job gets faster depends on whether the waiting it removes exceeds the CPU it adds.
+
+\subsection{How much waiting each workload has to remove}
+
+\Cref{fig:workload-time} summarises the outcome per workload at 2\,GiB. The three workloads differ first in how much of their task time is waiting. Without compression, off-CPU time is 58--73\,\% of the task time of \app{shufflecopy}, 27--47\,\% for \app{textstats} and 9--24\,\% for \app{fingerprint}, falling with size in each case.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig09_time_vs_workload.png}
+  \caption{Execution time by workload type at 2\,GiB: baseline (C0) execution time (left) and speed-up of each configuration (right; bars ordered C1, C2, C3, colour by codec).}
+  \label{fig:workload-time}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{\app{fingerprint} has almost nothing to remove.} Its tasks wait 16.6\,s in total at 2\,GiB, and no codec removes more than 1.6\,s of it. Any CPU a codec adds goes straight into the run time: C1-zstd adds 13.9\,s of task CPU and 7.3\,s of wall time. At 2\,GiB, the storage codecs make it 4--7\,s slower on average, within its run-to-run noise (standard deviation 11\,s).
+  \item \textbf{Storage compression removes the same waiting from \app{shufflecopy} and \app{textstats}.} Both jobs read and write about the same bytes, so C1-LZ4 removes 11.5 and 11.4\,s of waiting and adds 3.6 and 4.7\,s of CPU. Both runs get 3--4\,s shorter. The difference is relative: 4\,s is 6\,\% of a 67\,s run, while 3\,s is 2\,\% of a 132\,s run, and the run-to-run standard deviation of \app{textstats} at 2\,GiB is 14.5\,s, so a 3\,s gain cannot be resolved. \app{textstats} takes twice as long because it computes, not because it moves more data.
+  \item \textbf{Shuffle compression is where the two jobs really differ.} On \app{shufflecopy}, C2-LZ4 adds 0.8\,s of task CPU and removes 8.1\,s of waiting, and the run is 4.8\,s shorter. On \app{textstats}, it adds 9.3\,s and removes 2.9\,s, and the run is 4.0\,s longer. Part of the difference is the spill. The shuffle codec also compresses and decompresses the 1.9\,GB that \app{textstats} spills, which nearly doubles its predicted codec work (12.4\,s against 6.9\,s). The spill stays on the local disk, so compressing it removes neither replication nor network traffic. The rest is unexplained by our counters. A plausible reason is that the sort-merge join of \app{textstats} computes while its shuffle data arrives, so there is less shuffle waiting to remove, but we did not measure this.
+\end{itemize}
+
+\subsection{Why the gain appears only at 2\,GiB}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Off-CPU task time without compression, and the effect of LZ4 at both levels (C3-LZ4) on off-CPU time, executor CPU and wall time, by dataset size.}
+\label{tab:offcpu-size}
+\begin{tabular}{llcrrr}
+\toprule
+ & & C0 off-CPU [s] & \multicolumn{3}{c}{C3-LZ4, change vs C0 [s]} \\
+\cmidrule(lr){4-6}
+App & Size & (share of task time) & off-CPU & executor CPU & wall time \\
+\midrule
+\multirow{4}{*}{\app{shufflecopy}} & 256\,MiB & 23.2 (73\,\%) & −1.7 & +1.4 & −0.8 \\
+ & 512\,MiB & 24.0 (65\,\%) & −2.2 & +2.0 & +0.1 \\
+ & 1\,GiB & 30.4 (61\,\%) & −4.7 & +5.0 & −0.1 \\
+ & 2\,GiB & 52.1 (58\,\%) & −18.0 & +6.6 & −6.3 \\
+\midrule
+\multirow{4}{*}{\app{textstats}} & 256\,MiB & 25.6 (47\,\%) & −0.6 & +0.7 & +0.2 \\
+ & 512\,MiB & 28.5 (39\,\%) & −2.3 & +1.4 & −0.6 \\
+ & 1\,GiB & 37.2 (32\,\%) & −4.8 & +4.3 & −0.6 \\
+ & 2\,GiB & 59.5 (27\,\%) & −16.1 & +12.8 & −1.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The CPU a codec adds grows with the bytes it processes, but the waiting it removes does not (\cref{tab:offcpu-size}). For \app{shufflecopy} with C3-LZ4, the codec CPU grows from 1.4\,s to 6.6\,s across the four sizes, roughly in proportion to the data. The waiting removed stays below 5\,s up to 1\,GiB and then jumps to 18.0\,s at 2\,GiB, almost four times its value at 1\,GiB for twice the data. Up to 1\,GiB the two terms cancel, and at 2\,GiB the waiting removed is nearly three times the CPU added.
+
+The waiting of the uncompressed job jumps in the same way, from 30\,s at 1\,GiB to 52\,s at 2\,GiB. The new waiting at 2\,GiB is the waiting that compression removes. It appears when the data no longer fits in memory. Each worker VM has 3\,GB of RAM, of which up to 1.4\,GiB was in use, and at 2\,GiB each worker writes about 2\,GB of HDFS output (its own blocks and the other worker's replicas) and 1.2\,GB of shuffle files per run. We did not measure page-cache writeback directly, so this attribution is an interpretation.
+
+\app{textstats} shows the same jump in removed waiting (from 4.8\,s to 16.1\,s with C3-LZ4), but its codec CPU jumps too (from 4.3\,s to 12.8\,s), because the shuffle codec also compresses the 1.9\,GB spill, which appears only at 2\,GiB. It therefore stays near break-even.
+
+In short, the three workloads differ less in how much I/O compression removes than in how much of that I/O their tasks were waiting for, and in how much extra codec work their data flow creates. \app{fingerprint} waits for almost nothing. \app{textstats} waits as much as \app{shufflecopy} in absolute terms, but its run is twice as long and its spill doubles the shuffle codec's work. \app{shufflecopy} waits most and has no spill, so it is the only job that gains, and only once its waiting grows beyond memory.
