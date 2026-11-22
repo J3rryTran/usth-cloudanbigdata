@@ -1,0 +1,51 @@
+{
+  "corpus_parts": [
+    "enwiki-20261101-pages-articles1.txt",
+    "enwiki-20261101-pages-articles3.txt",
+    "enwiki-20261101-pages-articles2.txt",
+    "enwiki-20261101-pages-articles4.txt"
+  ],
+  "corpus_bytes": 2614127438,
+  "datasets": [
+    {
+      "name": "wiki-256m",
+      "file": "wiki-256m.txt",
+      "target_bytes": 268435456,
+      "bytes": 268435437,
+      "lines": 850870,
+      "articles": 10987,
+      "words": 41469398,
+      "sha256": "cbbe4985fc612cca3f3bf778432a498e456a0a26bcdf961da4a1273541f37bf9"
+    },
+    {
+      "name": "wiki-512m",
+      "file": "wiki-512m.txt",
+      "target_bytes": 536870912,
+      "bytes": 536870207,
+      "lines": 1760767,
+      "articles": 25664,
+      "words": 83065312,
+      "sha256": "e2486bad3638faaab20ed6eb2f8ba409fac5e9a048b9ccb0ca1c3392b24f47e0"
+    },
+    {
+      "name": "wiki-1g",
+      "file": "wiki-1g.txt",
+      "target_bytes": 1073741824,
+      "bytes": 1073741228,
+      "lines": 3642965,
+      "articles": 67681,
+      "words": 166189652,
+      "sha256": "2061ee27beb7cd58fcfd7842efe1008f61d5430c377973fa0109fee3820762d8"
+    },
+    {
+      "name": "wiki-2g",
+      "file": "wiki-2g.txt",
+      "target_bytes": 2147483648,
+      "bytes": 2147483570,
+      "lines": 7328757,
+      "articles": 166281,
+      "words": 333817041,
+      "sha256": "e3fd982ece001f1dcb147c56f9f58ad8d6064b469751922eccd9783ee24379ca"
+    }
+  ]
+}

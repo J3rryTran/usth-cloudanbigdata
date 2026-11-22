@@ -1,0 +1,658 @@
+2026-11-21 15:01:49 plan: 4 sizes x 3 apps x 11 configs x 3 reps = 396 runs (0 result files already present)
+2026-11-21 15:03:34 plan: 4 sizes x 3 apps x 11 configs x 3 reps = 396 runs (0 result files already present)
+2026-11-21 15:03:34 == wiki-256m: preparing storage variants
+2026-11-21 15:04:17 OK   prepare_wiki-256m_none app-20261121080341-0013 31.7s
+2026-11-21 15:05:00 OK   prepare_wiki-256m_snappy app-20261121080424-0014 32.1s
+2026-11-21 15:05:47 OK   prepare_wiki-256m_lz4 app-20261121080508-0015 35.1s
+2026-11-21 15:06:37 OK   prepare_wiki-256m_gzip app-20261121080554-0016 38.8s
+2026-11-21 15:07:23 OK   prepare_wiki-256m_zstd app-20261121080645-0017 33.7s
+2026-11-21 15:08:03 OK   wiki-256m_fingerprint_C1-snappy_r1 app-20261121080730-0018 28.4s
+2026-11-21 15:08:43 OK   wiki-256m_fingerprint_C2-lz4_r1 app-20261121080810-0019 28.8s
+2026-11-21 15:09:47 OK   wiki-256m_textstats_C1-gzip_r1 app-20261121080850-0020 53.2s
+2026-11-21 15:10:28 OK   wiki-256m_fingerprint_C3-lz4_r1 app-20261121080955-0021 29.2s
+2026-11-21 15:11:29 OK   wiki-256m_textstats_C2-snappy_r1 app-20261121081035-0022 50.4s
+2026-11-21 15:12:18 OK   wiki-256m_shufflecopy_C2-lz4_r1 app-20261121081137-0023 36.8s
+2026-11-21 15:13:20 OK   wiki-256m_textstats_C1-zstd_r1 app-20261121081225-0024 50.4s
+2026-11-21 15:13:59 OK   wiki-256m_fingerprint_C3-snappy_r1 app-20261121081327-0025 28.3s
+2026-11-21 15:15:01 OK   wiki-256m_textstats_C0_r1 app-20261121081407-0026 50.3s
+2026-11-21 15:16:02 OK   wiki-256m_textstats_C1-lz4_r1 app-20261121081508-0027 49.1s
+2026-11-21 15:16:44 OK   wiki-256m_fingerprint_C0_r1 app-20261121081611-0028 29.1s
+2026-11-21 15:17:24 OK   wiki-256m_fingerprint_C1-gzip_r1 app-20261121081651-0029 28.9s
+2026-11-21 15:18:26 OK   wiki-256m_textstats_C3-lz4_r1 app-20261121081731-0030 50.5s
+2026-11-21 15:19:13 OK   wiki-256m_shufflecopy_C3-zstd_r1 app-20261121081834-0031 35.5s
+2026-11-21 15:20:00 OK   wiki-256m_shufflecopy_C3-snappy_r1 app-20261121081920-0032 36.1s
+2026-11-21 15:20:48 OK   wiki-256m_shufflecopy_C1-zstd_r1 app-20261121082008-0033 36.2s
+2026-11-21 15:21:35 OK   wiki-256m_shufflecopy_C2-snappy_r1 app-20261121082055-0034 36.5s
+2026-11-21 15:22:15 OK   wiki-256m_fingerprint_C2-zstd_r1 app-20261121082143-0035 28.1s
+2026-11-21 15:23:16 OK   wiki-256m_textstats_C2-zstd_r1 app-20261121082222-0036 49.9s
+2026-11-21 15:23:56 OK   wiki-256m_fingerprint_C1-lz4_r1 app-20261121082324-0037 28.2s
+2026-11-21 15:24:44 OK   wiki-256m_shufflecopy_C2-zstd_r1 app-20261121082403-0038 37.5s
+2026-11-21 15:25:32 OK   wiki-256m_shufflecopy_C3-lz4_r1 app-20261121082452-0039 36.3s
+2026-11-21 15:26:31 OK   wiki-256m_textstats_C2-lz4_r1 app-20261121082539-0040 48.0s
+2026-11-21 15:27:32 OK   wiki-256m_textstats_C3-snappy_r1 app-20261121082639-0041 49.1s
+2026-11-21 15:28:12 OK   wiki-256m_fingerprint_C2-snappy_r1 app-20261121082740-0042 28.2s
+2026-11-21 15:29:12 OK   wiki-256m_textstats_C3-zstd_r1 app-20261121082819-0043 48.5s
+2026-11-21 15:29:59 OK   wiki-256m_shufflecopy_C1-lz4_r1 app-20261121082920-0044 35.1s
+2026-11-21 15:30:38 OK   wiki-256m_fingerprint_C1-zstd_r1 app-20261121083006-0045 28.0s
+2026-11-21 15:31:26 OK   wiki-256m_shufflecopy_C1-snappy_r1 app-20261121083046-0046 35.9s
+2026-11-21 15:32:12 OK   wiki-256m_shufflecopy_C0_r1 app-20261121083133-0047 35.3s
+2026-11-21 15:33:04 OK   wiki-256m_shufflecopy_C1-gzip_r1 app-20261121083220-0048 40.2s
+2026-11-21 15:34:03 OK   wiki-256m_textstats_C1-snappy_r1 app-20261121083311-0049 48.1s
+2026-11-21 15:34:43 OK   wiki-256m_fingerprint_C3-zstd_r1 app-20261121083411-0050 27.6s
+2026-11-21 15:35:22 OK   wiki-256m_fingerprint_C1-lz4_r2 app-20261121083450-0051 27.5s
+2026-11-21 15:36:09 OK   wiki-256m_shufflecopy_C1-snappy_r2 app-20261121083529-0052 35.7s
+2026-11-21 15:36:57 OK   wiki-256m_shufflecopy_C3-zstd_r2 app-20261121083616-0053 36.3s
+2026-11-21 15:37:56 OK   wiki-256m_textstats_C0_r2 app-20261121083704-0054 48.2s
+2026-11-21 15:38:49 OK   wiki-256m_shufflecopy_C1-gzip_r2 app-20261121083804-0055 40.5s
+2026-11-21 15:39:47 OK   wiki-256m_textstats_C1-lz4_r2 app-20261121083856-0056 47.4s
+2026-11-21 15:40:35 OK   wiki-256m_shufflecopy_C2-snappy_r2 app-20261121083954-0057 36.5s
+2026-11-21 15:41:21 OK   wiki-256m_shufflecopy_C3-snappy_r2 app-20261121084042-0058 35.1s
+2026-11-21 15:42:00 OK   wiki-256m_fingerprint_C2-snappy_r2 app-20261121084128-0059 27.9s
+2026-11-21 15:42:40 OK   wiki-256m_fingerprint_C3-snappy_r2 app-20261121084208-0060 27.8s
+2026-11-21 15:43:39 OK   wiki-256m_textstats_C3-zstd_r2 app-20261121084247-0061 48.4s
+2026-11-21 15:44:18 OK   wiki-256m_fingerprint_C1-snappy_r2 app-20261121084347-0062 27.6s
+2026-11-21 15:45:18 OK   wiki-256m_textstats_C2-snappy_r2 app-20261121084425-0063 48.5s
+2026-11-21 15:46:18 OK   wiki-256m_textstats_C3-lz4_r2 app-20261121084526-0064 48.4s
+2026-11-21 15:47:26 OK   wiki-256m_textstats_C2-lz4_r2 app-20261121084626-0065 56.2s
+2026-11-21 15:48:18 OK   wiki-256m_shufflecopy_C2-lz4_r2 app-20261121084734-0066 39.3s
+2026-11-21 15:48:59 OK   wiki-256m_fingerprint_C1-gzip_r2 app-20261121084825-0067 28.9s
+2026-11-21 15:50:05 OK   wiki-256m_textstats_C1-gzip_r2 app-20261121084906-0068 53.9s
+2026-11-21 15:50:57 OK   wiki-256m_shufflecopy_C3-lz4_r2 app-20261121085013-0069 39.0s
+2026-11-21 15:51:37 OK   wiki-256m_fingerprint_C2-lz4_r2 app-20261121085104-0070 28.7s
+2026-11-21 15:52:30 OK   wiki-256m_shufflecopy_C2-zstd_r2 app-20261121085145-0071 40.5s
+2026-11-21 15:53:23 OK   wiki-256m_shufflecopy_C0_r2 app-20261121085237-0072 41.2s
+2026-11-21 15:54:26 OK   wiki-256m_textstats_C2-zstd_r2 app-20261121085331-0073 51.6s
+2026-11-21 15:55:08 OK   wiki-256m_fingerprint_C0_r2 app-20261121085434-0074 29.3s
+2026-11-21 15:55:59 OK   wiki-256m_shufflecopy_C1-zstd_r2 app-20261121085515-0075 39.9s
+2026-11-21 15:56:40 OK   wiki-256m_fingerprint_C2-zstd_r2 app-20261121085607-0076 29.2s
+2026-11-21 15:57:43 OK   wiki-256m_textstats_C3-snappy_r2 app-20261121085647-0077 51.6s
+2026-11-21 15:58:47 OK   wiki-256m_textstats_C1-zstd_r2 app-20261121085751-0078 50.7s
+2026-11-21 15:59:29 OK   wiki-256m_fingerprint_C3-zstd_r2 app-20261121085855-0079 28.9s
+2026-11-21 16:00:10 OK   wiki-256m_fingerprint_C3-lz4_r2 app-20261121085936-0080 28.8s
+2026-11-21 16:00:49 OK   wiki-256m_fingerprint_C1-zstd_r2 app-20261121090017-0081 28.3s
+2026-11-21 16:01:49 OK   wiki-256m_textstats_C1-snappy_r2 app-20261121090056-0082 48.3s
+2026-11-21 16:02:36 OK   wiki-256m_shufflecopy_C1-lz4_r2 app-20261121090156-0083 35.8s
+2026-11-21 16:03:40 OK   wiki-256m_textstats_C1-gzip_r3 app-20261121090243-0084 52.2s
+2026-11-21 16:04:27 OK   wiki-256m_shufflecopy_C3-zstd_r3 app-20261121090347-0085 35.3s
+2026-11-21 16:05:13 OK   wiki-256m_shufflecopy_C1-zstd_r3 app-20261121090434-0086 36.0s
+2026-11-21 16:06:13 OK   wiki-256m_textstats_C1-lz4_r3 app-20261121090521-0087 48.1s
+2026-11-21 16:06:52 OK   wiki-256m_fingerprint_C3-zstd_r3 app-20261121090621-0088 27.8s
+2026-11-21 16:07:38 OK   wiki-256m_shufflecopy_C3-lz4_r3 app-20261121090659-0089 34.8s
+2026-11-21 16:08:18 OK   wiki-256m_fingerprint_C3-snappy_r3 app-20261121090745-0090 28.4s
+2026-11-21 16:08:57 OK   wiki-256m_fingerprint_C1-snappy_r3 app-20261121090825-0091 28.1s
+2026-11-21 16:09:44 OK   wiki-256m_shufflecopy_C0_r3 app-20261121090904-0092 36.0s
+2026-11-21 16:10:23 OK   wiki-256m_fingerprint_C2-snappy_r3 app-20261121090952-0093 27.7s
+2026-11-21 16:11:25 OK   wiki-256m_textstats_C2-zstd_r3 app-20261121091031-0094 50.2s
+2026-11-21 16:12:15 OK   wiki-256m_shufflecopy_C1-gzip_r3 app-20261121091133-0095 39.1s
+2026-11-21 16:13:14 OK   wiki-256m_textstats_C3-zstd_r3 app-20261121091222-0096 48.0s
+2026-11-21 16:14:02 OK   wiki-256m_shufflecopy_C3-snappy_r3 app-20261121091322-0097 36.0s
+2026-11-21 16:14:49 OK   wiki-256m_shufflecopy_C2-zstd_r3 app-20261121091409-0098 36.3s
+2026-11-21 16:15:49 OK   wiki-256m_textstats_C3-lz4_r3 app-20261121091456-0099 48.1s
+2026-11-21 16:16:28 OK   wiki-256m_fingerprint_C1-lz4_r3 app-20261121091556-0100 28.3s
+2026-11-21 16:17:08 OK   wiki-256m_fingerprint_C1-zstd_r3 app-20261121091635-0101 28.2s
+2026-11-21 16:17:47 OK   wiki-256m_fingerprint_C2-lz4_r3 app-20261121091715-0102 27.6s
+2026-11-21 16:18:46 OK   wiki-256m_textstats_C2-lz4_r3 app-20261121091754-0103 48.3s
+2026-11-21 16:19:46 OK   wiki-256m_textstats_C2-snappy_r3 app-20261121091853-0104 48.4s
+2026-11-21 16:20:25 OK   wiki-256m_fingerprint_C0_r3 app-20261121091953-0105 28.3s
+2026-11-21 16:21:04 OK   wiki-256m_fingerprint_C2-zstd_r3 app-20261121092032-0106 28.0s
+2026-11-21 16:22:03 OK   wiki-256m_textstats_C3-snappy_r3 app-20261121092112-0107 47.7s
+2026-11-21 16:23:04 OK   wiki-256m_textstats_C1-snappy_r3 app-20261121092211-0108 49.4s
+2026-11-21 16:23:44 OK   wiki-256m_fingerprint_C3-lz4_r3 app-20261121092312-0109 27.8s
+2026-11-21 16:24:42 OK   wiki-256m_textstats_C0_r3 app-20261121092351-0110 48.0s
+2026-11-21 16:25:31 OK   wiki-256m_shufflecopy_C2-snappy_r3 app-20261121092450-0111 36.4s
+2026-11-21 16:26:16 OK   wiki-256m_shufflecopy_C1-snappy_r3 app-20261121092538-0112 34.9s
+2026-11-21 16:27:04 OK   wiki-256m_shufflecopy_C2-lz4_r3 app-20261121092624-0113 36.3s
+2026-11-21 16:27:49 OK   wiki-256m_shufflecopy_C1-lz4_r3 app-20261121092711-0114 34.5s
+2026-11-21 16:28:29 OK   wiki-256m_fingerprint_C1-gzip_r3 app-20261121092757-0115 28.3s
+2026-11-21 16:29:28 OK   wiki-256m_textstats_C1-zstd_r3 app-20261121092836-0116 47.4s
+2026-11-21 16:29:29 == wiki-256m: done, variants deleted
+2026-11-21 16:29:29 == wiki-512m: preparing storage variants
+2026-11-21 16:30:15 OK   prepare_wiki-512m_none app-20261121092936-0117 35.0s
+2026-11-21 16:31:00 OK   prepare_wiki-512m_snappy app-20261121093023-0118 33.3s
+2026-11-21 16:31:45 OK   prepare_wiki-512m_lz4 app-20261121093108-0119 33.1s
+2026-11-21 16:32:38 OK   prepare_wiki-512m_gzip app-20261121093152-0120 41.2s
+2026-11-21 16:33:10 FAIL prepare_wiki-512m_zstd attempt 1:
+26/11/21 09:33:08 WARN TaskSetManager: Lost task 13.0 in stage 0.0 (TID 16) (100.73.132.106 executor 0): TaskKilled (Stage cancelled: [TASK_WRITE_FAILED] Task failed while writing rows to hdfs://100.116.4.96:9000/data/wiki/wiki-512m/zstd/_temporary/0/_temporary/attempt_202611210932532096483690945511123_0000_m_000009_15/part-00009-abd8cd4f-0114-4fdc-b2be-e206bc03a290-c000.txt.zst. SQLSTATE: 58030)
+26/11/21 09:33:08 INFO TaskSchedulerImpl: Removed TaskSet 0.0 whose tasks have all completed, from pool 
+26/11/21 09:33:09 INFO DAGScheduler: Asked to cleanup jobs for query execution 0
+26/11/21 09:33:09 INFO SparkContext: Invoking stop() from shutdown hook
+26/11/21 09:33:09 INFO SparkContext: SparkContext is stopping with exitCode 0 from run at Executors.java:572.
+26/11/21 09:33:09 INFO SparkUI: Stopped Spark web UI at http://100.73.132.106:4040
+26/11/21 09:33:09 INFO StandaloneSchedulerBackend: Shutting down all executors
+26/11/21 09:33:09 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Asking each executor to shut down
+26/11/21 09:33:09 INFO RollingEventLogFilesWriter: Stopping event writer for hdfs:/spark-events/eventlog_v2_app-20261121093246-0121
+26/11/21 09:33:10 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/11/21 09:33:10 INFO MemoryStore: MemoryStore cleared
+26/11/21 09:33:10 INFO BlockManager: BlockManager stopped
+26/11/21 09:33:10 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/11/21 09:33:10 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/11/21 09:33:10 INFO SparkContext: Successfully stopped SparkContext (Uptime: 25124 ms)
+2026-11-21 16:34:08 OK   prepare_wiki-512m_zstd app-20261121093327-0122 36.7s
+2026-11-21 16:34:58 OK   wiki-512m_shufflecopy_C1-lz4_r1 app-20261121093415-0123 38.8s
+2026-11-21 16:36:08 OK   wiki-512m_textstats_C1-lz4_r1 app-20261121093505-0124 58.4s
+2026-11-21 16:37:18 OK   wiki-512m_textstats_C2-lz4_r1 app-20261121093615-0125 58.5s
+2026-11-21 16:38:10 OK   wiki-512m_shufflecopy_C2-snappy_r1 app-20261121093726-0126 40.0s
+2026-11-21 16:39:22 OK   wiki-512m_textstats_C3-zstd_r1 app-20261121093817-0127 60.9s
+2026-11-21 16:40:12 OK   wiki-512m_shufflecopy_C3-lz4_r1 app-20261121093930-0128 38.6s
+2026-11-21 16:41:04 OK   wiki-512m_fingerprint_C1-lz4_r1 app-20261121094019-0129 39.1s
+2026-11-21 16:41:56 OK   wiki-512m_fingerprint_C0_r1 app-20261121094112-0130 40.3s
+2026-11-21 16:42:46 OK   wiki-512m_fingerprint_C3-zstd_r1 app-20261121094203-0131 38.9s
+2026-11-21 16:44:07 OK   wiki-512m_textstats_C1-gzip_r1 app-20261121094253-0132 69.2s
+2026-11-21 16:44:57 OK   wiki-512m_fingerprint_C2-zstd_r1 app-20261121094414-0133 38.9s
+2026-11-21 16:46:07 OK   wiki-512m_textstats_C0_r1 app-20261121094504-0134 59.0s
+2026-11-21 16:47:01 OK   wiki-512m_shufflecopy_C2-zstd_r1 app-20261121094615-0135 42.1s
+2026-11-21 16:48:12 OK   wiki-512m_textstats_C3-snappy_r1 app-20261121094708-0136 59.7s
+2026-11-21 16:49:05 OK   wiki-512m_shufflecopy_C2-lz4_r1 app-20261121094820-0137 41.3s
+2026-11-21 16:50:16 OK   wiki-512m_textstats_C2-zstd_r1 app-20261121094912-0138 60.1s
+2026-11-21 16:51:06 OK   wiki-512m_fingerprint_C3-snappy_r1 app-20261121095023-0139 38.5s
+2026-11-21 16:51:56 OK   wiki-512m_fingerprint_C1-zstd_r1 app-20261121095113-0140 38.7s
+2026-11-21 16:52:47 OK   wiki-512m_fingerprint_C1-gzip_r1 app-20261121095204-0141 38.7s
+2026-11-21 16:53:57 OK   wiki-512m_textstats_C3-lz4_r1 app-20261121095254-0142 59.1s
+2026-11-21 16:54:55 OK   wiki-512m_shufflecopy_C1-gzip_r1 app-20261121095404-0143 46.8s
+2026-11-21 16:55:45 OK   wiki-512m_fingerprint_C2-snappy_r1 app-20261121095503-0144 38.1s
+2026-11-21 16:56:55 OK   wiki-512m_textstats_C2-snappy_r1 app-20261121095552-0145 58.7s
+2026-11-21 16:57:46 OK   wiki-512m_shufflecopy_C1-zstd_r1 app-20261121095703-0146 39.1s
+2026-11-21 16:58:36 OK   wiki-512m_fingerprint_C2-lz4_r1 app-20261121095753-0147 38.2s
+2026-11-21 16:59:26 OK   wiki-512m_fingerprint_C1-snappy_r1 app-20261121095843-0148 38.6s
+2026-11-21 17:00:17 OK   wiki-512m_shufflecopy_C3-snappy_r1 app-20261121095933-0149 39.9s
+2026-11-21 17:01:06 OK   wiki-512m_fingerprint_C3-lz4_r1 app-20261121100024-0150 38.2s
+2026-11-21 17:02:17 OK   wiki-512m_textstats_C1-snappy_r1 app-20261121100113-0151 59.4s
+2026-11-21 17:03:09 OK   wiki-512m_shufflecopy_C0_r1 app-20261121100224-0152 41.2s
+2026-11-21 17:04:00 OK   wiki-512m_shufflecopy_C1-snappy_r1 app-20261121100316-0153 39.3s
+2026-11-21 17:04:52 OK   wiki-512m_shufflecopy_C3-zstd_r1 app-20261121100407-0154 40.2s
+2026-11-21 17:06:03 OK   wiki-512m_textstats_C1-zstd_r1 app-20261121100459-0155 59.2s
+2026-11-21 17:06:53 OK   wiki-512m_fingerprint_C1-zstd_r2 app-20261121100610-0156 38.6s
+2026-11-21 17:07:44 OK   wiki-512m_shufflecopy_C3-snappy_r2 app-20261121100700-0157 39.7s
+2026-11-21 17:08:55 OK   wiki-512m_textstats_C1-snappy_r2 app-20261121100751-0158 59.0s
+2026-11-21 17:09:46 OK   wiki-512m_fingerprint_C3-zstd_r2 app-20261121100902-0159 39.2s
+2026-11-21 17:10:55 OK   wiki-512m_textstats_C2-lz4_r2 app-20261121100953-0160 58.0s
+2026-11-21 17:12:05 OK   wiki-512m_textstats_C2-zstd_r2 app-20261121101103-0161 58.5s
+2026-11-21 17:12:58 OK   wiki-512m_shufflecopy_C2-snappy_r2 app-20261121101213-0162 41.4s
+2026-11-21 17:13:49 OK   wiki-512m_shufflecopy_C1-snappy_r2 app-20261121101305-0163 39.4s
+2026-11-21 17:14:47 OK   wiki-512m_shufflecopy_C1-gzip_r2 app-20261121101356-0164 46.4s
+2026-11-21 17:15:37 OK   wiki-512m_fingerprint_C2-lz4_r2 app-20261121101454-0165 38.6s
+2026-11-21 17:16:28 OK   wiki-512m_shufflecopy_C2-lz4_r2 app-20261121101544-0166 39.2s
+2026-11-21 17:17:19 OK   wiki-512m_shufflecopy_C2-zstd_r2 app-20261121101635-0167 39.6s
+2026-11-21 17:18:10 OK   wiki-512m_shufflecopy_C1-lz4_r2 app-20261121101726-0168 38.9s
+2026-11-21 17:19:19 OK   wiki-512m_textstats_C0_r2 app-20261121101817-0169 58.0s
+2026-11-21 17:20:09 OK   wiki-512m_fingerprint_C3-snappy_r2 app-20261121101927-0170 37.9s
+2026-11-21 17:21:20 OK   wiki-512m_textstats_C1-zstd_r2 app-20261121102016-0171 59.9s
+2026-11-21 17:22:29 OK   wiki-512m_textstats_C3-lz4_r2 app-20261121102128-0172 57.4s
+2026-11-21 17:23:40 OK   wiki-512m_textstats_C3-snappy_r2 app-20261121102237-0173 58.8s
+2026-11-21 17:24:30 OK   wiki-512m_fingerprint_C2-zstd_r2 app-20261121102347-0174 38.4s
+2026-11-21 17:25:19 OK   wiki-512m_fingerprint_C3-lz4_r2 app-20261121102436-0175 38.7s
+2026-11-21 17:26:38 OK   wiki-512m_textstats_C1-gzip_r2 app-20261121102527-0176 67.3s
+2026-11-21 17:27:28 OK   wiki-512m_fingerprint_C2-snappy_r2 app-20261121102646-0177 38.6s
+2026-11-21 17:28:18 OK   wiki-512m_shufflecopy_C3-lz4_r2 app-20261121102735-0178 38.3s
+2026-11-21 17:29:09 OK   wiki-512m_shufflecopy_C3-zstd_r2 app-20261121102825-0179 40.0s
+2026-11-21 17:29:58 OK   wiki-512m_fingerprint_C0_r2 app-20261121102916-0180 38.0s
+2026-11-21 17:30:49 OK   wiki-512m_fingerprint_C1-gzip_r2 app-20261121103006-0181 38.6s
+2026-11-21 17:32:00 OK   wiki-512m_textstats_C3-zstd_r2 app-20261121103055-0182 60.6s
+2026-11-21 17:33:11 OK   wiki-512m_textstats_C2-snappy_r2 app-20261121103208-0183 59.0s
+2026-11-21 17:34:02 OK   wiki-512m_fingerprint_C1-lz4_r2 app-20261121103319-0184 38.7s
+2026-11-21 17:34:52 OK   wiki-512m_shufflecopy_C1-zstd_r2 app-20261121103408-0185 39.2s
+2026-11-21 17:36:01 OK   wiki-512m_textstats_C1-lz4_r2 app-20261121103459-0186 57.4s
+2026-11-21 17:36:52 OK   wiki-512m_shufflecopy_C0_r2 app-20261121103608-0187 39.7s
+2026-11-21 17:37:43 OK   wiki-512m_fingerprint_C1-snappy_r2 app-20261121103659-0188 38.7s
+2026-11-21 17:38:35 OK   wiki-512m_shufflecopy_C2-zstd_r3 app-20261121103750-0189 40.3s
+2026-11-21 17:39:25 OK   wiki-512m_fingerprint_C0_r3 app-20261121103842-0190 38.5s
+2026-11-21 17:40:15 OK   wiki-512m_fingerprint_C3-snappy_r3 app-20261121103932-0191 38.1s
+2026-11-21 17:41:06 OK   wiki-512m_shufflecopy_C3-snappy_r3 app-20261121104022-0192 39.7s
+2026-11-21 17:41:55 OK   wiki-512m_fingerprint_C2-snappy_r3 app-20261121104113-0193 37.9s
+2026-11-21 17:42:46 OK   wiki-512m_shufflecopy_C3-zstd_r3 app-20261121104202-0194 40.1s
+2026-11-21 17:43:38 OK   wiki-512m_fingerprint_C3-zstd_r3 app-20261121104254-0195 39.7s
+2026-11-21 17:44:28 OK   wiki-512m_shufflecopy_C2-lz4_r3 app-20261121104344-0196 39.1s
+2026-11-21 17:45:38 OK   wiki-512m_textstats_C1-lz4_r3 app-20261121104435-0197 59.0s
+2026-11-21 17:46:30 OK   wiki-512m_fingerprint_C1-zstd_r3 app-20261121104546-0198 40.1s
+2026-11-21 17:47:20 OK   wiki-512m_shufflecopy_C3-lz4_r3 app-20261121104637-0199 39.2s
+2026-11-21 17:48:31 OK   wiki-512m_textstats_C2-snappy_r3 app-20261121104728-0200 59.1s
+2026-11-21 17:49:40 OK   wiki-512m_textstats_C3-lz4_r3 app-20261121104839-0201 56.9s
+2026-11-21 17:50:50 OK   wiki-512m_textstats_C1-snappy_r3 app-20261121104948-0202 57.7s
+2026-11-21 17:51:40 OK   wiki-512m_shufflecopy_C1-snappy_r3 app-20261121105057-0203 38.7s
+2026-11-21 17:52:49 OK   wiki-512m_textstats_C0_r3 app-20261121105147-0204 58.0s
+2026-11-21 17:53:48 OK   wiki-512m_shufflecopy_C1-gzip_r3 app-20261121105256-0205 47.6s
+2026-11-21 17:54:38 OK   wiki-512m_fingerprint_C2-zstd_r3 app-20261121105355-0206 38.1s
+2026-11-21 17:55:56 OK   wiki-512m_textstats_C1-gzip_r3 app-20261121105445-0207 66.7s
+2026-11-21 17:57:07 OK   wiki-512m_textstats_C1-zstd_r3 app-20261121105604-0208 59.7s
+2026-11-21 17:58:00 OK   wiki-512m_shufflecopy_C2-snappy_r3 app-20261121105715-0209 41.2s
+2026-11-21 17:58:51 OK   wiki-512m_fingerprint_C1-gzip_r3 app-20261121105807-0210 39.1s
+2026-11-21 18:00:02 OK   wiki-512m_textstats_C2-lz4_r3 app-20261121105858-0211 59.3s
+2026-11-21 18:00:52 OK   wiki-512m_fingerprint_C2-lz4_r3 app-20261121110010-0212 37.9s
+2026-11-21 18:02:03 OK   wiki-512m_textstats_C2-zstd_r3 app-20261121110059-0213 59.7s
+2026-11-21 18:02:53 OK   wiki-512m_fingerprint_C1-snappy_r3 app-20261121110210-0214 38.0s
+2026-11-21 18:03:42 OK   wiki-512m_shufflecopy_C1-lz4_r3 app-20261121110259-0215 38.7s
+2026-11-21 18:04:54 OK   wiki-512m_textstats_C3-zstd_r3 app-20261121110350-0216 59.9s
+2026-11-21 18:05:45 OK   wiki-512m_shufflecopy_C1-zstd_r3 app-20261121110501-0217 39.7s
+2026-11-21 18:06:55 OK   wiki-512m_textstats_C3-snappy_r3 app-20261121110552-0218 58.3s
+2026-11-21 18:07:48 OK   wiki-512m_shufflecopy_C0_r3 app-20261121110702-0219 40.8s
+2026-11-21 18:08:37 OK   wiki-512m_fingerprint_C1-lz4_r3 app-20261121110755-0220 38.4s
+2026-11-21 18:09:27 OK   wiki-512m_fingerprint_C3-lz4_r3 app-20261121110844-0221 38.7s
+2026-11-21 18:09:28 == wiki-512m: done, variants deleted
+2026-11-21 18:09:28 == wiki-1g: preparing storage variants
+2026-11-21 18:10:18 OK   prepare_wiki-1g_none app-20261121110935-0222 38.8s
+2026-11-21 18:11:07 OK   prepare_wiki-1g_snappy app-20261121111026-0223 37.5s
+2026-11-21 18:11:41 FAIL prepare_wiki-1g_lz4 attempt 1:
+26/11/21 11:11:39 WARN TaskSetManager: Lost task 13.0 in stage 0.0 (TID 17) (100.98.111.106 executor 1): TaskKilled (Stage cancelled: [TASK_WRITE_FAILED] Task failed while writing rows to hdfs://100.116.4.96:9000/data/wiki/wiki-1g/lz4/_temporary/0/_temporary/attempt_202611211111233550396474137419482_0000_m_000009_15/part-00009-2d6728cc-9cba-4543-a3db-fd13a859bb91-c000.txt.lz4. SQLSTATE: 58030)
+26/11/21 11:11:39 INFO TaskSchedulerImpl: Removed TaskSet 0.0 whose tasks have all completed, from pool 
+26/11/21 11:11:40 INFO DAGScheduler: Asked to cleanup jobs for query execution 0
+26/11/21 11:11:40 INFO SparkContext: Invoking stop() from shutdown hook
+26/11/21 11:11:40 INFO SparkContext: SparkContext is stopping with exitCode 0 from run at Executors.java:572.
+26/11/21 11:11:40 INFO SparkUI: Stopped Spark web UI at http://100.73.132.106:4040
+26/11/21 11:11:40 INFO StandaloneSchedulerBackend: Shutting down all executors
+26/11/21 11:11:40 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Asking each executor to shut down
+26/11/21 11:11:40 INFO RollingEventLogFilesWriter: Stopping event writer for hdfs:/spark-events/eventlog_v2_app-20261121111114-0224
+26/11/21 11:11:41 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/11/21 11:11:41 INFO MemoryStore: MemoryStore cleared
+26/11/21 11:11:41 INFO BlockManager: BlockManager stopped
+26/11/21 11:11:41 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/11/21 11:11:41 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/11/21 11:11:41 INFO SparkContext: Successfully stopped SparkContext (Uptime: 27612 ms)
+2026-11-21 18:12:26 FAIL prepare_wiki-1g_lz4 attempt 2:
+26/11/21 11:12:24 WARN TaskSetManager: Lost task 12.1 in stage 0.0 (TID 18) (100.73.132.106 executor 0): TaskKilled (Stage cancelled: [TASK_WRITE_FAILED] Task failed while writing rows to hdfs://100.116.4.96:9000/data/wiki/wiki-1g/lz4/_temporary/0/_temporary/attempt_202611211112074157052256651052254_0000_m_000009_16/part-00009-d369d6bd-d873-4718-a510-d7691d83d614-c000.txt.lz4. SQLSTATE: 58030)
+26/11/21 11:12:24 INFO TaskSchedulerImpl: Removed TaskSet 0.0 whose tasks have all completed, from pool 
+26/11/21 11:12:24 INFO DAGScheduler: Asked to cleanup jobs for query execution 0
+26/11/21 11:12:25 INFO SparkContext: Invoking stop() from shutdown hook
+26/11/21 11:12:25 INFO SparkContext: SparkContext is stopping with exitCode 0 from run at Executors.java:572.
+26/11/21 11:12:25 INFO SparkUI: Stopped Spark web UI at http://100.73.132.106:4040
+26/11/21 11:12:25 INFO StandaloneSchedulerBackend: Shutting down all executors
+26/11/21 11:12:25 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Asking each executor to shut down
+26/11/21 11:12:25 INFO RollingEventLogFilesWriter: Stopping event writer for hdfs:/spark-events/eventlog_v2_app-20261121111159-0225
+26/11/21 11:12:25 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/11/21 11:12:25 INFO MemoryStore: MemoryStore cleared
+26/11/21 11:12:25 INFO BlockManager: BlockManager stopped
+26/11/21 11:12:25 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/11/21 11:12:25 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/11/21 11:12:25 INFO SparkContext: Successfully stopped SparkContext (Uptime: 28099 ms)
+2026-11-21 18:14:55 plan: 2 sizes x 3 apps x 11 configs x 3 reps = 198 runs (198 result files already present)
+2026-11-21 18:14:55 == wiki-1g: preparing storage variants
+2026-11-21 18:15:44 OK   prepare_wiki-1g_lz4 app-20261121111502-0226 38.2s
+2026-11-21 18:16:48 OK   prepare_wiki-1g_gzip app-20261121111552-0227 52.7s
+2026-11-21 18:17:40 OK   prepare_wiki-1g_zstd app-20261121111656-0228 39.4s
+2026-11-21 18:18:37 OK   wiki-1g_shufflecopy_C2-lz4_r1 app-20261121111747-0229 45.8s
+2026-11-21 18:19:47 OK   wiki-1g_fingerprint_C3-snappy_r1 app-20261121111844-0230 58.8s
+2026-11-21 18:21:00 OK   wiki-1g_shufflecopy_C1-gzip_r1 app-20261121111955-0231 61.7s
+2026-11-21 18:22:10 OK   wiki-1g_fingerprint_C1-snappy_r1 app-20261121112108-0232 58.1s
+2026-11-21 18:23:10 OK   wiki-1g_shufflecopy_C1-zstd_r1 app-20261121112218-0233 47.6s
+2026-11-21 18:24:42 OK   wiki-1g_textstats_C2-zstd_r1 app-20261121112317-0234 80.9s
+2026-11-21 18:25:54 OK   wiki-1g_fingerprint_C0_r1 app-20261121112450-0235 60.3s
+2026-11-21 18:27:30 OK   wiki-1g_textstats_C3-zstd_r1 app-20261121112602-0236 83.6s
+2026-11-21 18:28:41 OK   wiki-1g_fingerprint_C2-zstd_r1 app-20261121112737-0237 59.7s
+2026-11-21 18:29:38 OK   wiki-1g_shufflecopy_C3-lz4_r1 app-20261121112849-0238 45.4s
+2026-11-21 18:30:50 OK   wiki-1g_fingerprint_C1-lz4_r1 app-20261121112945-0239 60.0s
+2026-11-21 18:31:47 OK   wiki-1g_shufflecopy_C3-snappy_r1 app-20261121113057-0240 45.6s
+2026-11-21 18:33:17 OK   wiki-1g_textstats_C0_r1 app-20261121113154-0241 79.0s
+2026-11-21 18:34:30 OK   wiki-1g_fingerprint_C2-lz4_r1 app-20261121113325-0242 60.8s
+2026-11-21 18:35:28 OK   wiki-1g_shufflecopy_C1-snappy_r1 app-20261121113437-0243 46.3s
+2026-11-21 18:36:40 OK   wiki-1g_fingerprint_C1-zstd_r1 app-20261121113535-0244 60.8s
+2026-11-21 18:38:09 OK   wiki-1g_textstats_C1-snappy_r1 app-20261121113647-0245 77.4s
+2026-11-21 18:39:40 OK   wiki-1g_textstats_C3-lz4_r1 app-20261121113817-0246 78.8s
+2026-11-21 18:40:53 OK   wiki-1g_fingerprint_C3-zstd_r1 app-20261121113947-0247 61.2s
+2026-11-21 18:41:49 OK   wiki-1g_shufflecopy_C1-lz4_r1 app-20261121114100-0248 44.6s
+2026-11-21 18:43:00 OK   wiki-1g_fingerprint_C1-gzip_r1 app-20261121114156-0249 60.2s
+2026-11-21 18:44:12 OK   wiki-1g_fingerprint_C3-lz4_r1 app-20261121114308-0250 59.1s
+2026-11-21 18:45:08 OK   wiki-1g_shufflecopy_C0_r1 app-20261121114419-0251 44.8s
+2026-11-21 18:46:37 OK   wiki-1g_textstats_C1-lz4_r1 app-20261121114515-0252 78.1s
+2026-11-21 18:48:09 OK   wiki-1g_textstats_C2-snappy_r1 app-20261121114645-0253 80.2s
+2026-11-21 18:49:08 OK   wiki-1g_shufflecopy_C2-snappy_r1 app-20261121114817-0254 46.8s
+2026-11-21 18:50:40 OK   wiki-1g_textstats_C3-snappy_r1 app-20261121114915-0255 80.2s
+2026-11-21 18:52:28 OK   wiki-1g_textstats_C1-gzip_r1 app-20261121115047-0256 96.9s
+2026-11-21 18:53:59 OK   wiki-1g_textstats_C2-lz4_r1 app-20261121115236-0257 78.9s
+2026-11-21 18:55:32 OK   wiki-1g_textstats_C1-zstd_r1 app-20261121115406-0258 81.9s
+2026-11-21 18:56:32 OK   wiki-1g_shufflecopy_C3-zstd_r1 app-20261121115540-0259 48.2s
+2026-11-21 18:57:30 OK   wiki-1g_shufflecopy_C2-zstd_r1 app-20261121115639-0260 46.8s
+2026-11-21 18:58:43 OK   wiki-1g_fingerprint_C2-snappy_r1 app-20261121115738-0261 60.1s
+2026-11-21 18:59:42 OK   wiki-1g_shufflecopy_C3-zstd_r2 app-20261121115850-0262 47.8s
+2026-11-21 19:00:41 OK   wiki-1g_shufflecopy_C2-zstd_r2 app-20261121115949-0263 47.6s
+2026-11-21 19:02:12 OK   wiki-1g_textstats_C2-lz4_r2 app-20261121120049-0264 79.7s
+2026-11-21 19:03:08 OK   wiki-1g_shufflecopy_C3-lz4_r2 app-20261121120220-0265 44.8s
+2026-11-21 19:04:05 OK   wiki-1g_shufflecopy_C1-snappy_r2 app-20261121120315-0266 45.2s
+2026-11-21 19:05:38 OK   wiki-1g_textstats_C1-zstd_r2 app-20261121120412-0267 81.2s
+2026-11-21 19:07:09 OK   wiki-1g_textstats_C3-lz4_r2 app-20261121120545-0268 79.9s
+2026-11-21 19:08:23 OK   wiki-1g_fingerprint_C1-gzip_r2 app-20261121120717-0269 62.1s
+2026-11-21 19:10:00 OK   wiki-1g_textstats_C2-snappy_r2 app-20261121120831-0270 84.5s
+2026-11-21 19:10:59 OK   wiki-1g_shufflecopy_C2-lz4_r2 app-20261121121008-0271 47.7s
+2026-11-21 19:12:38 OK   wiki-1g_textstats_C3-zstd_r2 app-20261121121107-0272 86.8s
+2026-11-21 19:14:13 OK   wiki-1g_textstats_C1-lz4_r2 app-20261121121246-0273 83.1s
+2026-11-21 19:15:32 OK   wiki-1g_shufflecopy_C1-gzip_r2 app-20261121121421-0274 66.8s
+2026-11-21 19:16:31 OK   wiki-1g_shufflecopy_C1-lz4_r2 app-20261121121540-0275 47.2s
+2026-11-21 19:18:25 OK   wiki-1g_textstats_C1-gzip_r2 app-20261121121638-0276 102.7s
+2026-11-21 19:19:43 OK   wiki-1g_fingerprint_C2-zstd_r2 app-20261121121833-0277 66.0s
+2026-11-21 19:20:47 OK   wiki-1g_shufflecopy_C1-zstd_r2 app-20261121121951-0278 51.8s
+2026-11-21 19:22:23 OK   wiki-1g_textstats_C0_r2 app-20261121122054-0279 84.1s
+2026-11-21 19:24:00 OK   wiki-1g_textstats_C2-zstd_r2 app-20261121122230-0280 85.5s
+2026-11-21 19:25:17 OK   wiki-1g_fingerprint_C3-lz4_r2 app-20261121122408-0281 64.9s
+2026-11-21 19:26:35 OK   wiki-1g_fingerprint_C0_r2 app-20261121122525-0282 66.1s
+2026-11-21 19:28:12 OK   wiki-1g_textstats_C1-snappy_r2 app-20261121122643-0283 86.0s
+2026-11-21 19:29:32 OK   wiki-1g_fingerprint_C1-zstd_r2 app-20261121122821-0284 67.3s
+2026-11-21 19:30:50 OK   wiki-1g_fingerprint_C2-snappy_r2 app-20261121122940-0285 65.9s
+2026-11-21 19:32:09 OK   wiki-1g_fingerprint_C3-zstd_r2 app-20261121123058-0286 67.2s
+2026-11-21 19:33:25 OK   wiki-1g_fingerprint_C1-lz4_r2 app-20261121123217-0287 64.1s
+2026-11-21 19:34:38 OK   wiki-1g_fingerprint_C1-snappy_r2 app-20261121123333-0288 60.8s
+2026-11-21 19:35:38 OK   wiki-1g_shufflecopy_C2-snappy_r2 app-20261121123445-0289 48.6s
+2026-11-21 19:36:51 OK   wiki-1g_fingerprint_C2-lz4_r2 app-20261121123545-0290 61.9s
+2026-11-21 19:38:02 OK   wiki-1g_fingerprint_C3-snappy_r2 app-20261121123659-0291 58.8s
+2026-11-21 19:39:33 OK   wiki-1g_textstats_C3-snappy_r2 app-20261121123810-0292 79.9s
+2026-11-21 19:40:30 OK   wiki-1g_shufflecopy_C0_r2 app-20261121123941-0293 45.1s
+2026-11-21 19:41:28 OK   wiki-1g_shufflecopy_C3-snappy_r2 app-20261121124037-0294 46.5s
+2026-11-21 19:42:41 OK   wiki-1g_shufflecopy_C1-gzip_r3 app-20261121124135-0295 62.3s
+2026-11-21 19:43:54 OK   wiki-1g_fingerprint_C2-snappy_r3 app-20261121124249-0296 60.9s
+2026-11-21 19:45:24 OK   wiki-1g_textstats_C0_r3 app-20261121124401-0297 78.7s
+2026-11-21 19:46:22 OK   wiki-1g_shufflecopy_C0_r3 app-20261121124532-0298 46.1s
+2026-11-21 19:47:58 OK   wiki-1g_textstats_C3-zstd_r3 app-20261121124630-0299 83.8s
+2026-11-21 19:49:28 OK   wiki-1g_textstats_C1-snappy_r3 app-20261121124806-0300 78.2s
+2026-11-21 19:50:27 OK   wiki-1g_shufflecopy_C2-zstd_r3 app-20261121124936-0301 47.5s
+2026-11-21 19:51:27 OK   wiki-1g_shufflecopy_C3-zstd_r3 app-20261121125034-0302 48.5s
+2026-11-21 19:52:45 OK   wiki-1g_fingerprint_C3-zstd_r3 app-20261121125134-0303 66.3s
+2026-11-21 19:54:22 OK   wiki-1g_textstats_C2-snappy_r3 app-20261121125252-0304 85.4s
+2026-11-21 19:55:55 OK   wiki-1g_textstats_C3-lz4_r3 app-20261121125430-0305 81.0s
+2026-11-21 19:56:52 OK   wiki-1g_shufflecopy_C3-lz4_r3 app-20261121125603-0306 45.6s
+2026-11-21 19:58:26 OK   wiki-1g_textstats_C3-snappy_r3 app-20261121125659-0307 82.0s
+2026-11-21 19:59:41 OK   wiki-1g_fingerprint_C0_r3 app-20261121125834-0308 63.3s
+2026-11-21 20:00:56 OK   wiki-1g_fingerprint_C1-lz4_r3 app-20261121125949-0309 62.8s
+2026-11-21 20:02:20 OK   wiki-1g_fingerprint_C1-gzip_r3 app-20261121130105-0310 70.8s
+2026-11-21 20:03:42 OK   wiki-1g_fingerprint_C2-zstd_r3 app-20261121130228-0311 69.7s
+2026-11-21 20:05:24 OK   wiki-1g_textstats_C1-zstd_r3 app-20261121130350-0312 90.2s
+2026-11-21 20:06:48 OK   wiki-1g_fingerprint_C3-lz4_r3 app-20261121130532-0313 71.5s
+2026-11-21 20:07:49 OK   wiki-1g_shufflecopy_C1-snappy_r3 app-20261121130656-0314 49.2s
+2026-11-21 20:08:55 OK   wiki-1g_shufflecopy_C1-zstd_r3 app-20261121130758-0315 53.4s
+2026-11-21 20:09:56 OK   wiki-1g_shufflecopy_C1-lz4_r3 app-20261121130903-0316 49.1s
+2026-11-21 20:11:00 OK   wiki-1g_shufflecopy_C2-snappy_r3 app-20261121131004-0317 51.5s
+2026-11-21 20:12:03 OK   wiki-1g_shufflecopy_C3-snappy_r3 app-20261121131108-0318 51.6s
+2026-11-21 20:13:21 OK   wiki-1g_fingerprint_C3-snappy_r3 app-20261121131211-0319 65.9s
+2026-11-21 20:15:04 OK   wiki-1g_textstats_C2-lz4_r3 app-20261121131329-0320 90.5s
+2026-11-21 20:16:46 OK   wiki-1g_textstats_C2-zstd_r3 app-20261121131512-0321 90.3s
+2026-11-21 20:18:09 OK   wiki-1g_fingerprint_C1-zstd_r3 app-20261121131654-0322 70.6s
+2026-11-21 20:20:07 OK   wiki-1g_textstats_C1-gzip_r3 app-20261121131818-0323 105.7s
+2026-11-21 20:21:10 OK   wiki-1g_shufflecopy_C2-lz4_r3 app-20261121132015-0324 50.6s
+2026-11-21 20:22:30 OK   wiki-1g_fingerprint_C1-snappy_r3 app-20261121132119-0325 67.1s
+2026-11-21 20:24:10 OK   wiki-1g_textstats_C1-lz4_r3 app-20261121132238-0326 88.1s
+2026-11-21 20:25:31 OK   wiki-1g_fingerprint_C2-lz4_r3 app-20261121132418-0327 68.4s
+2026-11-21 20:25:32 == wiki-1g: done, variants deleted
+2026-11-21 20:25:32 == wiki-2g: preparing storage variants
+2026-11-21 20:26:34 OK   prepare_wiki-2g_none app-20261121132540-0328 49.6s
+2026-11-21 20:27:40 OK   prepare_wiki-2g_snappy app-20261121132643-0329 52.8s
+2026-11-21 20:28:40 OK   prepare_wiki-2g_lz4 app-20261121132748-0330 47.9s
+2026-11-21 20:30:21 OK   prepare_wiki-2g_gzip app-20261121132849-0331 87.8s
+2026-11-21 20:31:30 OK   prepare_wiki-2g_zstd app-20261121133030-0332 56.8s
+2026-11-21 20:32:55 OK   wiki-2g_shufflecopy_C2-lz4_r1 app-20261121133139-0333 70.4s
+2026-11-21 20:34:20 OK   wiki-2g_shufflecopy_C2-zstd_r1 app-20261121133304-0334 72.9s
+2026-11-21 20:37:13 OK   wiki-2g_textstats_C3-zstd_r1 app-20261121133429-0335 159.5s
+2026-11-21 20:38:40 OK   wiki-2g_shufflecopy_C3-zstd_r1 app-20261121133721-0336 75.2s
+2026-11-21 20:40:45 OK   wiki-2g_shufflecopy_C1-gzip_r1 app-20261121133849-0337 112.3s
+2026-11-21 20:42:06 OK   wiki-2g_shufflecopy_C1-snappy_r1 app-20261121134054-0338 67.5s
+2026-11-21 20:44:26 OK   wiki-2g_fingerprint_C1-gzip_r1 app-20261121134214-0339 126.3s
+2026-11-21 20:46:26 OK   wiki-2g_shufflecopy_C3-lz4_r1 app-20261121134449-0340 96.0s
+2026-11-21 20:49:00 OK   wiki-2g_textstats_C2-snappy_r1 app-20261121134635-0341 140.2s
+2026-11-21 20:52:06 OK   wiki-2g_textstats_C1-gzip_r1 app-20261121134909-0342 172.7s
+2026-11-21 20:54:17 OK   wiki-2g_fingerprint_C1-zstd_r1 app-20261121135214-0343 118.1s
+2026-11-21 20:56:55 OK   wiki-2g_textstats_C1-zstd_r1 app-20261121135426-0344 145.3s
+2026-11-21 20:59:30 OK   wiki-2g_textstats_C0_r1 app-20261121135704-0345 142.5s
+2026-11-21 21:01:58 OK   wiki-2g_textstats_C3-lz4_r1 app-20261121135939-0346 134.9s
+2026-11-21 21:04:09 OK   wiki-2g_fingerprint_C1-snappy_r1 app-20261121140206-0347 118.1s
+2026-11-21 21:06:17 OK   wiki-2g_fingerprint_C1-lz4_r1 app-20261121140418-0348 115.8s
+2026-11-21 21:07:38 OK   wiki-2g_shufflecopy_C2-snappy_r1 app-20261121140625-0349 68.6s
+2026-11-21 21:10:00 OK   wiki-2g_fingerprint_C2-zstd_r1 app-20261121140747-0350 129.2s
+2026-11-21 21:12:28 OK   wiki-2g_textstats_C1-snappy_r1 app-20261121141008-0351 135.7s
+2026-11-21 21:14:43 OK   wiki-2g_fingerprint_C3-snappy_r1 app-20261121141238-0352 121.3s
+2026-11-21 21:16:00 OK   wiki-2g_shufflecopy_C1-lz4_r1 app-20261121141451-0353 64.4s
+2026-11-21 21:18:26 OK   wiki-2g_textstats_C3-snappy_r1 app-20261121141608-0354 133.8s
+2026-11-21 21:20:58 OK   wiki-2g_textstats_C2-zstd_r1 app-20261121141834-0355 139.9s
+2026-11-21 21:23:11 OK   wiki-2g_fingerprint_C2-lz4_r1 app-20261121142106-0356 121.1s
+2026-11-21 21:25:22 OK   wiki-2g_fingerprint_C3-zstd_r1 app-20261121142321-0357 117.5s
+2026-11-21 21:27:45 OK   wiki-2g_textstats_C1-lz4_r1 app-20261121142530-0358 131.7s
+2026-11-21 21:29:03 OK   wiki-2g_shufflecopy_C0_r1 app-20261121142754-0359 65.7s
+2026-11-21 21:30:23 OK   wiki-2g_shufflecopy_C3-snappy_r1 app-20261121142912-0360 67.9s
+2026-11-21 21:32:39 OK   wiki-2g_fingerprint_C3-lz4_r1 app-20261121143032-0361 122.8s
+2026-11-21 21:35:19 OK   wiki-2g_textstats_C2-lz4_r1 app-20261121143247-0362 148.0s
+2026-11-21 21:37:37 OK   wiki-2g_fingerprint_C0_r1 app-20261121143528-0363 125.0s
+2026-11-21 21:39:55 OK   wiki-2g_fingerprint_C2-snappy_r1 app-20261121143746-0364 125.6s
+2026-11-21 21:41:24 OK   wiki-2g_shufflecopy_C1-zstd_r1 app-20261121144004-0365 74.9s
+2026-11-21 21:43:38 OK   wiki-2g_fingerprint_C2-lz4_r2 app-20261121144133-0366 121.3s
+2026-11-21 21:45:43 OK   wiki-2g_shufflecopy_C2-lz4_r2 app-20261121144347-0367 112.2s
+2026-11-21 21:47:07 OK   wiki-2g_shufflecopy_C0_r2 app-20261121144552-0368 71.6s
+2026-11-21 21:49:43 OK   wiki-2g_textstats_C1-zstd_r2 app-20261121144716-0369 143.8s
+2026-11-21 21:52:02 OK   wiki-2g_fingerprint_C3-zstd_r2 app-20261121144952-0370 125.8s
+2026-11-21 21:54:23 OK   wiki-2g_fingerprint_C3-snappy_r2 app-20261121145211-0371 128.5s
+2026-11-21 21:56:43 OK   wiki-2g_fingerprint_C1-gzip_r2 app-20261121145432-0372 127.3s
+2026-11-21 21:59:12 OK   wiki-2g_textstats_C3-lz4_r2 app-20261121145651-0373 136.7s
+2026-11-21 22:00:38 OK   wiki-2g_shufflecopy_C3-zstd_r2 app-20261121145920-0374 74.3s
+2026-11-21 22:02:53 OK   wiki-2g_fingerprint_C1-zstd_r2 app-20261121150047-0375 122.8s
+2026-11-21 22:04:47 OK   wiki-2g_shufflecopy_C1-gzip_r2 app-20261121150302-0376 100.9s
+2026-11-21 22:07:01 OK   wiki-2g_fingerprint_C1-snappy_r2 app-20261121150455-0377 122.1s
+2026-11-21 22:10:09 OK   wiki-2g_textstats_C1-gzip_r2 app-20261121150709-0378 175.3s
+2026-11-21 22:12:45 OK   wiki-2g_textstats_C2-lz4_r2 app-20261121151017-0379 143.1s
+2026-11-21 22:15:18 OK   wiki-2g_textstats_C1-lz4_r2 app-20261121151254-0380 140.3s
+2026-11-21 22:17:54 OK   wiki-2g_textstats_C2-snappy_r2 app-20261121151526-0381 144.0s
+2026-11-21 22:20:27 OK   wiki-2g_textstats_C1-snappy_r2 app-20261121151803-0382 139.2s
+2026-11-21 22:21:50 OK   wiki-2g_shufflecopy_C2-zstd_r2 app-20261121152035-0383 71.5s
+2026-11-21 22:24:05 OK   wiki-2g_fingerprint_C3-lz4_r2 app-20261121152159-0384 121.6s
+2026-11-21 22:25:30 OK   wiki-2g_shufflecopy_C1-zstd_r2 app-20261121152414-0385 72.2s
+2026-11-21 22:26:48 OK   wiki-2g_shufflecopy_C3-lz4_r2 app-20261121152539-0386 65.1s
+2026-11-21 22:28:08 OK   wiki-2g_shufflecopy_C2-snappy_r2 app-20261121152657-0387 67.6s
+2026-11-21 22:30:45 OK   wiki-2g_textstats_C2-zstd_r2 app-20261121152816-0388 144.9s
+2026-11-21 22:33:58 OK   wiki-2g_textstats_C0_r2 app-20261121153052-0389 180.5s
+2026-11-21 22:36:04 OK   wiki-2g_fingerprint_C1-lz4_r2 app-20261121153406-0390 112.8s
+2026-11-21 22:38:14 OK   wiki-2g_fingerprint_C2-snappy_r2 app-20261121153612-0391 117.6s
+2026-11-21 22:40:46 OK   wiki-2g_textstats_C3-snappy_r2 app-20261121153822-0392 139.5s
+2026-11-21 22:42:02 OK   wiki-2g_shufflecopy_C3-snappy_r2 app-20261121154054-0393 64.2s
+2026-11-21 22:43:18 OK   wiki-2g_shufflecopy_C1-lz4_r2 app-20261121154211-0394 62.9s
+2026-11-21 22:44:36 OK   wiki-2g_shufflecopy_C1-snappy_r2 app-20261121154327-0395 65.9s
+2026-11-21 22:46:42 OK   wiki-2g_fingerprint_C2-zstd_r2 app-20261121154444-0396 113.8s
+2026-11-21 22:49:23 OK   wiki-2g_textstats_C3-zstd_r2 app-20261121154650-0397 148.3s
+2026-11-21 22:51:36 OK   wiki-2g_fingerprint_C0_r2 app-20261121154931-0398 120.9s
+2026-11-21 22:53:49 OK   wiki-2g_fingerprint_C1-snappy_r3 app-20261121155144-0399 121.7s
+2026-11-21 22:55:45 OK   wiki-2g_shufflecopy_C1-gzip_r3 app-20261121155358-0400 102.8s
+2026-11-21 22:58:09 OK   wiki-2g_textstats_C1-lz4_r3 app-20261121155554-0401 131.3s
+2026-11-21 23:00:40 OK   wiki-2g_textstats_C2-lz4_r3 app-20261121155818-0402 138.6s
+2026-11-21 23:03:11 OK   wiki-2g_textstats_C3-lz4_r3 app-20261121160048-0403 138.2s
+2026-11-21 23:05:55 OK   wiki-2g_textstats_C0_r3 app-20261121160320-0404 151.5s
+2026-11-21 23:08:44 OK   wiki-2g_textstats_C2-snappy_r3 app-20261121160603-0405 157.2s
+2026-11-21 23:11:11 OK   wiki-2g_fingerprint_C1-lz4_r3 app-20261121160853-0406 134.0s
+2026-11-21 23:13:35 OK   wiki-2g_fingerprint_C1-zstd_r3 app-20261121161120-0407 130.8s
+2026-11-21 23:16:17 OK   wiki-2g_textstats_C1-snappy_r3 app-20261121161344-0408 149.6s
+2026-11-21 23:19:42 OK   wiki-2g_textstats_C1-gzip_r3 app-20261121161626-0409 191.7s
+2026-11-21 23:22:31 OK   wiki-2g_textstats_C3-zstd_r3 app-20261121161951-0410 156.5s
+2026-11-21 23:23:55 OK   wiki-2g_shufflecopy_C1-snappy_r3 app-20261121162240-0411 71.2s
+2026-11-21 23:25:17 OK   wiki-2g_shufflecopy_C3-lz4_r3 app-20261121162404-0412 68.6s
+2026-11-21 23:26:38 OK   wiki-2g_shufflecopy_C1-lz4_r3 app-20261121162526-0413 68.1s
+2026-11-21 23:28:06 OK   wiki-2g_shufflecopy_C0_r3 app-20261121162646-0414 75.7s
+2026-11-21 23:30:28 OK   wiki-2g_fingerprint_C3-zstd_r3 app-20261121162814-0415 129.6s
+2026-11-21 23:32:38 OK   wiki-2g_fingerprint_C3-lz4_r3 app-20261121163037-0416 117.0s
+2026-11-21 23:34:56 OK   wiki-2g_textstats_C3-snappy_r3 app-20261121163245-0417 127.0s
+2026-11-21 23:36:07 OK   wiki-2g_shufflecopy_C3-snappy_r3 app-20261121163504-0418 58.4s
+2026-11-21 23:38:06 OK   wiki-2g_fingerprint_C1-gzip_r3 app-20261121163615-0419 107.1s
+2026-11-21 23:39:22 OK   wiki-2g_shufflecopy_C3-zstd_r3 app-20261121163813-0420 64.1s
+2026-11-21 23:40:34 OK   wiki-2g_shufflecopy_C2-lz4_r3 app-20261121163929-0421 60.2s
+2026-11-21 23:42:29 OK   wiki-2g_fingerprint_C2-zstd_r3 app-20261121164041-0422 103.5s
+2026-11-21 23:44:50 OK   wiki-2g_textstats_C1-zstd_r3 app-20261121164237-0423 129.1s
+2026-11-21 23:46:46 OK   wiki-2g_fingerprint_C0_r3 app-20261121164458-0424 103.7s
+2026-11-21 23:48:43 OK   wiki-2g_fingerprint_C3-snappy_r3 app-20261121164653-0425 105.7s
+2026-11-21 23:51:04 OK   wiki-2g_textstats_C2-zstd_r3 app-20261121164850-0426 129.4s
+2026-11-21 23:52:20 OK   wiki-2g_shufflecopy_C2-zstd_r3 app-20261121165111-0427 64.0s
+2026-11-21 23:54:17 OK   wiki-2g_fingerprint_C2-lz4_r3 app-20261121165228-0428 104.5s
+2026-11-21 23:55:30 OK   wiki-2g_shufflecopy_C2-snappy_r3 app-20261121165425-0429 60.8s
+2026-11-21 23:56:45 OK   wiki-2g_shufflecopy_C1-zstd_r3 app-20261121165537-0430 63.1s
+2026-11-21 23:58:42 OK   wiki-2g_fingerprint_C2-snappy_r3 app-20261121165652-0431 105.1s
+2026-11-21 23:58:43 == wiki-2g: done, variants deleted
+2026-11-21 23:58:43 matrix finished
+2026-11-22 00:00:05 plan: 1 sizes x 3 apps x 11 configs x 3 reps = 99 runs (389 result files already present)
+2026-11-22 00:00:05 == wiki-512m: preparing storage variants
+2026-11-22 00:00:51 OK   prepare_wiki-512m_none app-20261121170013-0432 33.4s
+2026-11-22 00:01:36 OK   prepare_wiki-512m_snappy app-20261121170059-0433 32.6s
+2026-11-22 00:02:20 OK   prepare_wiki-512m_lz4 app-20261121170144-0434 32.8s
+2026-11-22 00:03:13 OK   prepare_wiki-512m_gzip app-20261121170228-0435 41.2s
+2026-11-22 00:03:58 OK   prepare_wiki-512m_zstd app-20261121170321-0436 33.1s
+2026-11-22 00:04:52 OK   wiki-512m_shufflecopy_C2-zstd_r1 app-20261121170408-0437 39.3s
+2026-11-22 00:05:44 OK   wiki-512m_shufflecopy_C2-lz4_r1 app-20261121170500-0438 39.6s
+2026-11-22 00:06:37 OK   wiki-512m_shufflecopy_C0_r1 app-20261121170555-0439 38.3s
+2026-11-22 00:07:30 OK   wiki-512m_shufflecopy_C2-snappy_r2 app-20261121170647-0440 39.3s
+2026-11-22 00:08:25 OK   wiki-512m_shufflecopy_C0_r2 app-20261121170742-0441 38.7s
+2026-11-22 00:09:20 OK   wiki-512m_shufflecopy_C2-snappy_r3 app-20261121170837-0442 38.8s
+2026-11-22 00:10:12 OK   wiki-512m_shufflecopy_C0_r3 app-20261121170929-0443 39.0s
+2026-11-22 00:10:14 == wiki-512m: done, variants deleted
+2026-11-22 00:10:14 matrix finished
+2026-11-22 00:10:56 plan: 1 sizes x 2 apps x 3 configs x 3 reps = 18 runs (393 result files already present)
+2026-11-22 00:10:56 == wiki-2g: preparing storage variants
+2026-11-22 00:11:15 FAIL wiki-2g_shufflecopy_C3-lz4_r1 attempt 1:
+26/11/21 17:11:14 INFO SparkContext: Invoking stop() from shutdown hook
+26/11/21 17:11:14 INFO SparkContext: SparkContext is stopping with exitCode 0 from run at Executors.java:572.
+26/11/21 17:11:14 WARN GarbageCollectionMetrics: To enable non-built-in garbage collector(s) List(scavenge), users should configure it(them) to spark.eventLog.gcMetrics.youngGenerationGarbageCollectors or spark.eventLog.gcMetrics.oldGenerationGarbageCollectors
+26/11/21 17:11:14 WARN GarbageCollectionMetrics: To enable non-built-in garbage collector(s) List(global, scavenge), users should configure it(them) to spark.eventLog.gcMetrics.youngGenerationGarbageCollectors or spark.eventLog.gcMetrics.oldGenerationGarbageCollectors
+26/11/21 17:11:14 INFO SparkUI: Stopped Spark web UI at http://100.73.132.106:4040
+26/11/21 17:11:14 INFO StandaloneSchedulerBackend: Shutting down all executors
+26/11/21 17:11:14 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Asking each executor to shut down
+26/11/21 17:11:14 INFO RollingEventLogFilesWriter: Stopping event writer for hdfs:/spark-events/eventlog_v2_app-20261121171107-0444
+26/11/21 17:11:15 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/11/21 17:11:15 INFO MemoryStore: MemoryStore started with capacity 108.0 MiB
+26/11/21 17:11:15 INFO MemoryStore: MemoryStore cleared
+26/11/21 17:11:15 INFO BlockManager: BlockManager stopped
+26/11/21 17:11:15 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/11/21 17:11:15 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/11/21 17:11:15 INFO SparkContext: Successfully stopped SparkContext (Uptime: 9006 ms)
+2026-11-22 00:11:40 FAIL wiki-2g_shufflecopy_C3-lz4_r1 attempt 2:
+26/11/21 17:11:39 INFO SparkContext: Invoking stop() from shutdown hook
+26/11/21 17:11:39 INFO SparkContext: SparkContext is stopping with exitCode 0 from run at Executors.java:572.
+26/11/21 17:11:39 WARN GarbageCollectionMetrics: To enable non-built-in garbage collector(s) List(scavenge), users should configure it(them) to spark.eventLog.gcMetrics.youngGenerationGarbageCollectors or spark.eventLog.gcMetrics.oldGenerationGarbageCollectors
+26/11/21 17:11:39 WARN GarbageCollectionMetrics: To enable non-built-in garbage collector(s) List(global, scavenge), users should configure it(them) to spark.eventLog.gcMetrics.youngGenerationGarbageCollectors or spark.eventLog.gcMetrics.oldGenerationGarbageCollectors
+26/11/21 17:11:39 INFO SparkUI: Stopped Spark web UI at http://100.73.132.106:4040
+26/11/21 17:11:39 INFO StandaloneSchedulerBackend: Shutting down all executors
+26/11/21 17:11:39 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Asking each executor to shut down
+26/11/21 17:11:39 INFO RollingEventLogFilesWriter: Stopping event writer for hdfs:/spark-events/eventlog_v2_app-20261121171132-0445
+26/11/21 17:11:39 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/11/21 17:11:39 INFO MemoryStore: MemoryStore started with capacity 108.0 MiB
+26/11/21 17:11:39 INFO MemoryStore: MemoryStore cleared
+26/11/21 17:11:39 INFO BlockManager: BlockManager stopped
+26/11/21 17:11:39 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/11/21 17:11:39 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/11/21 17:11:39 INFO SparkContext: Successfully stopped SparkContext (Uptime: 8622 ms)
+2026-11-22 00:12:06 FAIL wiki-2g_shufflecopy_C2-lz4_r2 attempt 1:
+26/11/21 17:12:05 INFO SparkContext: Invoking stop() from shutdown hook
+26/11/21 17:12:05 INFO SparkContext: SparkContext is stopping with exitCode 0 from run at Executors.java:572.
+26/11/21 17:12:05 WARN GarbageCollectionMetrics: To enable non-built-in garbage collector(s) List(scavenge), users should configure it(them) to spark.eventLog.gcMetrics.youngGenerationGarbageCollectors or spark.eventLog.gcMetrics.oldGenerationGarbageCollectors
+26/11/21 17:12:05 WARN GarbageCollectionMetrics: To enable non-built-in garbage collector(s) List(global, scavenge), users should configure it(them) to spark.eventLog.gcMetrics.youngGenerationGarbageCollectors or spark.eventLog.gcMetrics.oldGenerationGarbageCollectors
+26/11/21 17:12:05 INFO SparkUI: Stopped Spark web UI at http://100.73.132.106:4040
+26/11/21 17:12:05 INFO StandaloneSchedulerBackend: Shutting down all executors
+26/11/21 17:12:05 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Asking each executor to shut down
+26/11/21 17:12:05 INFO RollingEventLogFilesWriter: Stopping event writer for hdfs:/spark-events/eventlog_v2_app-20261121171158-0446
+26/11/21 17:12:06 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/11/21 17:12:06 INFO MemoryStore: MemoryStore started with capacity 108.0 MiB
+26/11/21 17:12:06 INFO MemoryStore: MemoryStore cleared
+26/11/21 17:12:06 INFO BlockManager: BlockManager stopped
+26/11/21 17:12:06 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/11/21 17:12:06 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/11/21 17:12:06 INFO SparkContext: Successfully stopped SparkContext (Uptime: 8708 ms)
+2026-11-22 00:12:30 FAIL wiki-2g_shufflecopy_C2-lz4_r2 attempt 2:
+26/11/21 17:12:29 INFO SparkContext: Invoking stop() from shutdown hook
+26/11/21 17:12:29 INFO SparkContext: SparkContext is stopping with exitCode 0 from run at Executors.java:572.
+26/11/21 17:12:29 WARN GarbageCollectionMetrics: To enable non-built-in garbage collector(s) List(scavenge), users should configure it(them) to spark.eventLog.gcMetrics.youngGenerationGarbageCollectors or spark.eventLog.gcMetrics.oldGenerationGarbageCollectors
+26/11/21 17:12:29 WARN GarbageCollectionMetrics: To enable non-built-in garbage collector(s) List(global, scavenge), users should configure it(them) to spark.eventLog.gcMetrics.youngGenerationGarbageCollectors or spark.eventLog.gcMetrics.oldGenerationGarbageCollectors
+26/11/21 17:12:29 INFO SparkUI: Stopped Spark web UI at http://100.73.132.106:4040
+26/11/21 17:12:29 INFO StandaloneSchedulerBackend: Shutting down all executors
+26/11/21 17:12:29 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Asking each executor to shut down
+26/11/21 17:12:30 INFO RollingEventLogFilesWriter: Stopping event writer for hdfs:/spark-events/eventlog_v2_app-20261121171223-0447
+26/11/21 17:12:30 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/11/21 17:12:30 INFO MemoryStore: MemoryStore started with capacity 108.0 MiB
+26/11/21 17:12:30 INFO MemoryStore: MemoryStore cleared
+26/11/21 17:12:30 INFO BlockManager: BlockManager stopped
+26/11/21 17:12:30 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/11/21 17:12:30 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/11/21 17:12:30 INFO SparkContext: Successfully stopped SparkContext (Uptime: 8306 ms)
+2026-11-22 00:12:55 FAIL wiki-2g_textstats_C0_r2 attempt 1:
+26/11/21 17:12:55 INFO SparkContext: Invoking stop() from shutdown hook
+26/11/21 17:12:55 INFO SparkContext: SparkContext is stopping with exitCode 0 from run at Executors.java:572.
+26/11/21 17:12:55 WARN GarbageCollectionMetrics: To enable non-built-in garbage collector(s) List(scavenge), users should configure it(them) to spark.eventLog.gcMetrics.youngGenerationGarbageCollectors or spark.eventLog.gcMetrics.oldGenerationGarbageCollectors
+26/11/21 17:12:55 WARN GarbageCollectionMetrics: To enable non-built-in garbage collector(s) List(global, scavenge), users should configure it(them) to spark.eventLog.gcMetrics.youngGenerationGarbageCollectors or spark.eventLog.gcMetrics.oldGenerationGarbageCollectors
+26/11/21 17:12:55 INFO SparkUI: Stopped Spark web UI at http://100.73.132.106:4040
+26/11/21 17:12:55 INFO StandaloneSchedulerBackend: Shutting down all executors
+26/11/21 17:12:55 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Asking each executor to shut down
+26/11/21 17:12:55 INFO RollingEventLogFilesWriter: Stopping event writer for hdfs:/spark-events/eventlog_v2_app-20261121171248-0448
+26/11/21 17:12:55 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/11/21 17:12:55 INFO MemoryStore: MemoryStore started with capacity 108.0 MiB
+26/11/21 17:12:55 INFO MemoryStore: MemoryStore cleared
+26/11/21 17:12:55 INFO BlockManager: BlockManager stopped
+26/11/21 17:12:55 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/11/21 17:12:55 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/11/21 17:12:55 INFO SparkContext: Successfully stopped SparkContext (Uptime: 8517 ms)
+2026-11-22 00:13:20 FAIL wiki-2g_textstats_C0_r2 attempt 2:
+26/11/21 17:13:19 INFO SparkContext: Invoking stop() from shutdown hook
+26/11/21 17:13:19 INFO SparkContext: SparkContext is stopping with exitCode 0 from run at Executors.java:572.
+26/11/21 17:13:19 WARN GarbageCollectionMetrics: To enable non-built-in garbage collector(s) List(scavenge), users should configure it(them) to spark.eventLog.gcMetrics.youngGenerationGarbageCollectors or spark.eventLog.gcMetrics.oldGenerationGarbageCollectors
+26/11/21 17:13:19 WARN GarbageCollectionMetrics: To enable non-built-in garbage collector(s) List(global, scavenge), users should configure it(them) to spark.eventLog.gcMetrics.youngGenerationGarbageCollectors or spark.eventLog.gcMetrics.oldGenerationGarbageCollectors
+26/11/21 17:13:19 INFO SparkUI: Stopped Spark web UI at http://100.73.132.106:4040
+26/11/21 17:13:19 INFO StandaloneSchedulerBackend: Shutting down all executors
+26/11/21 17:13:19 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Asking each executor to shut down
+26/11/21 17:13:19 INFO RollingEventLogFilesWriter: Stopping event writer for hdfs:/spark-events/eventlog_v2_app-20261121171312-0449
+26/11/21 17:13:19 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/11/21 17:13:19 INFO MemoryStore: MemoryStore started with capacity 108.0 MiB
+26/11/21 17:13:19 INFO MemoryStore: MemoryStore cleared
+26/11/21 17:13:19 INFO BlockManager: BlockManager stopped
+26/11/21 17:13:19 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/11/21 17:13:19 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/11/21 17:13:19 INFO SparkContext: Successfully stopped SparkContext (Uptime: 8289 ms)
+2026-11-22 00:13:31 wiki-2g: 3 runs missing, keeping variants for a re-run
+2026-11-22 00:13:31 matrix finished
+2026-11-22 00:15:12 plan: 1 sizes x 2 apps x 3 configs x 3 reps = 18 runs (393 result files already present)
+2026-11-22 00:15:12 == wiki-2g: preparing storage variants
+2026-11-22 00:16:09 OK   rebuild_prepare_wiki-2g_none_20261122T001513 app-20261121171520-0450 44.5s
+2026-11-22 00:17:04 OK   rebuild_prepare_wiki-2g_snappy_20261122T001610 app-20261121171617-0451 43.2s
+2026-11-22 00:17:58 OK   rebuild_prepare_wiki-2g_lz4_20261122T001705 app-20261121171712-0452 41.7s
+2026-11-22 00:19:23 OK   rebuild_prepare_wiki-2g_gzip_20261122T001759 app-20261121171806-0453 73.4s
+2026-11-22 00:20:22 OK   rebuild_prepare_wiki-2g_zstd_20261122T001924 app-20261121171932-0454 46.5s
+2026-11-22 00:21:31 OK   wiki-2g_shufflecopy_C3-lz4_r1 app-20261121172030-0455 56.9s
+2026-11-22 00:22:45 OK   wiki-2g_shufflecopy_C2-lz4_r2 app-20261121172140-0456 61.2s
+2026-11-22 00:25:00 OK   wiki-2g_textstats_C0_r2 app-20261121172253-0457 122.7s
+2026-11-22 00:25:03 == wiki-2g: done, variants deleted
+2026-11-22 00:25:03 matrix finished
+2026-11-22 00:26:29 plan: 1 sizes x 2 apps x 11 configs x 5 reps = 110 runs (396 result files already present)
+2026-11-22 00:26:29 == wiki-2g: preparing storage variants
+2026-11-22 00:27:28 OK   rebuild_prepare_wiki-2g_none_20261122T002630 app-20261121172638-0458 45.6s
+2026-11-22 00:28:23 OK   rebuild_prepare_wiki-2g_snappy_20261122T002729 app-20261121172736-0459 43.1s
+2026-11-22 00:29:17 OK   rebuild_prepare_wiki-2g_lz4_20261122T002824 app-20261121172831-0460 41.7s
+2026-11-22 00:30:43 OK   rebuild_prepare_wiki-2g_gzip_20261122T002918 app-20261121172925-0461 73.8s
+2026-11-22 00:31:41 OK   rebuild_prepare_wiki-2g_zstd_20261122T003044 app-20261121173051-0462 45.8s
+2026-11-22 00:34:10 OK   wiki-2g_textstats_C2-lz4_r4 app-20261121173203-0463 123.2s
+2026-11-22 00:36:29 OK   wiki-2g_textstats_C2-snappy_r4 app-20261121173418-0464 126.4s
+2026-11-22 00:37:37 OK   wiki-2g_shufflecopy_C3-lz4_r4 app-20261121173637-0465 55.8s
+2026-11-22 00:40:22 OK   wiki-2g_textstats_C1-gzip_r4 app-20261121173744-0466 153.7s
+2026-11-22 00:41:35 OK   wiki-2g_shufflecopy_C2-zstd_r4 app-20261121174030-0467 61.2s
+2026-11-22 00:42:46 OK   wiki-2g_shufflecopy_C3-snappy_r4 app-20261121174143-0468 58.4s
+2026-11-22 00:43:58 OK   wiki-2g_shufflecopy_C0_r4 app-20261121174254-0469 60.5s
+2026-11-22 00:46:17 OK   wiki-2g_textstats_C1-zstd_r4 app-20261121174406-0470 126.7s
+2026-11-22 00:48:37 OK   wiki-2g_textstats_C2-zstd_r4 app-20261121174624-0471 128.3s
+2026-11-22 00:50:49 OK   wiki-2g_textstats_C3-snappy_r4 app-20261121174845-0472 120.1s
+2026-11-22 00:52:07 OK   wiki-2g_shufflecopy_C3-zstd_r4 app-20261121175057-0473 65.5s
+2026-11-22 00:54:28 OK   wiki-2g_textstats_C3-zstd_r4 app-20261121175215-0474 128.7s
+2026-11-22 00:55:42 OK   wiki-2g_shufflecopy_C1-zstd_r4 app-20261121175436-0475 62.2s
+2026-11-22 00:57:55 OK   wiki-2g_textstats_C0_r4 app-20261121175550-0476 120.5s
+2026-11-22 00:59:05 OK   wiki-2g_shufflecopy_C2-lz4_r4 app-20261121175802-0477 58.7s
+2026-11-22 01:01:17 OK   wiki-2g_textstats_C1-snappy_r4 app-20261121175913-0478 119.4s
+2026-11-22 01:02:25 OK   wiki-2g_shufflecopy_C1-snappy_r4 app-20261121180125-0479 55.6s
+2026-11-22 01:03:37 OK   wiki-2g_shufflecopy_C2-snappy_r4 app-20261121180233-0480 60.6s
+2026-11-22 01:05:51 OK   wiki-2g_textstats_C1-lz4_r4 app-20261121180345-0481 121.8s
+2026-11-22 01:07:15 OK   wiki-2g_shufflecopy_C1-lz4_r4 app-20261121180559-0482 64.2s
+2026-11-22 01:09:07 OK   wiki-2g_shufflecopy_C1-gzip_r4 app-20261121180723-0483 99.1s
+2026-11-22 01:11:19 OK   wiki-2g_textstats_C3-lz4_r4 app-20261121180914-0484 119.5s
+2026-11-22 01:12:26 OK   wiki-2g_shufflecopy_C3-lz4_r5 app-20261121181127-0485 55.8s
+2026-11-22 01:13:36 OK   wiki-2g_shufflecopy_C3-snappy_r5 app-20261121181234-0486 57.6s
+2026-11-22 01:15:50 OK   wiki-2g_textstats_C3-snappy_r5 app-20261121181343-0487 122.7s
+2026-11-22 01:17:04 OK   wiki-2g_shufflecopy_C2-snappy_r5 app-20261121181558-0488 61.9s
+2026-11-22 01:19:22 OK   wiki-2g_textstats_C2-snappy_r5 app-20261121181712-0489 125.7s
+2026-11-22 01:21:32 OK   wiki-2g_textstats_C1-lz4_r5 app-20261121181930-0490 117.9s
+2026-11-22 01:23:49 OK   wiki-2g_textstats_C2-lz4_r5 app-20261121182140-0491 125.1s
+2026-11-22 01:25:02 OK   wiki-2g_shufflecopy_C0_r5 app-20261121182357-0492 60.4s
+2026-11-22 01:26:44 OK   wiki-2g_shufflecopy_C1-gzip_r5 app-20261121182509-0493 89.7s
+2026-11-22 01:29:01 OK   wiki-2g_textstats_C2-zstd_r5 app-20261121182651-0494 125.2s
+2026-11-22 01:31:18 OK   wiki-2g_textstats_C1-zstd_r5 app-20261121182909-0495 125.4s
+2026-11-22 01:32:27 OK   wiki-2g_shufflecopy_C1-snappy_r5 app-20261121183126-0496 56.6s
+2026-11-22 01:33:41 OK   wiki-2g_shufflecopy_C1-zstd_r5 app-20261121183235-0497 61.1s
+2026-11-22 01:34:47 OK   wiki-2g_shufflecopy_C1-lz4_r5 app-20261121183348-0498 54.5s
+2026-11-22 01:35:59 OK   wiki-2g_shufflecopy_C2-lz4_r5 app-20261121183455-0499 59.4s
+2026-11-22 01:38:10 OK   wiki-2g_textstats_C3-lz4_r5 app-20261121183607-0500 119.0s
+2026-11-22 01:40:31 OK   wiki-2g_textstats_C3-zstd_r5 app-20261121183818-0501 129.0s
+2026-11-22 01:42:44 OK   wiki-2g_textstats_C0_r5 app-20261121184039-0502 120.6s
+2026-11-22 01:43:57 OK   wiki-2g_shufflecopy_C2-zstd_r5 app-20261121184251-0503 61.7s
+2026-11-22 01:45:12 OK   wiki-2g_shufflecopy_C3-zstd_r5 app-20261121184405-0504 62.7s
+2026-11-22 01:47:23 OK   wiki-2g_textstats_C1-snappy_r5 app-20261121184519-0505 119.6s
+2026-11-22 01:50:08 OK   wiki-2g_textstats_C1-gzip_r5 app-20261121184731-0506 152.4s
+2026-11-22 01:50:09 == wiki-2g: done, variants deleted
+2026-11-22 01:50:09 matrix finished

@@ -18,14 +18,11 @@ override.tf.json
 /graft/
 monitoring/bin/
 
-# Experiment data: kept locally, not committed (figures and markdown summaries are).
-results/raw/
-results/superseded/
-results/*.log
-results/*.stdout
-results/*.json
-results/summary/*.csv
-results/summary/issues.txt
+# Input corpus: too large for git. Rebuild it byte-identically with datasets/wiki/download.sh
+# (verified against datasets/wiki/SHA256SUMS).
+*.bz2
+wiki-*.txt
+enwiki-*.txt
 
 # Python caches and LaTeX build files
 __pycache__/

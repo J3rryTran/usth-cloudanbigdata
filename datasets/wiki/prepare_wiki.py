@@ -6,7 +6,10 @@
 
     # 2. Cut nested prefix subsets of exact sizes and write a manifest
     python3 datasets/wiki/prepare_wiki.py subsets ~/usth-data/wiki/text -o ~/usth-data/wiki/datasets \
-        --sizes 256M 512M 1G 2G
+        --sizes 256M 512M 1G 2G --order-from datasets/wiki/manifest.json
+
+datasets/wiki/download.sh runs every step, including the download, and verifies the result
+against datasets/wiki/SHA256SUMS.
 
 Output format: one paragraph per line, UTF-8, three tab-separated fields
 
@@ -16,8 +19,13 @@ Only main-namespace articles are kept; redirects, templates, tables, references,
 file/category links, HTML tags and headings are removed. The cleaning is a
 regex approximation of the wikitext grammar, which is enough for a benchmark
 corpus with realistic text redundancy. Subsets are prefixes of the same
-ordered corpus (parts in file-name order, articles in dump order), so every
-smaller dataset is contained in the larger ones and nothing is duplicated.
+ordered corpus (articles in dump order), so every smaller dataset is contained in
+the larger ones and nothing is duplicated.
+
+Part order: the datasets used in the experiments concatenate the parts in the order
+1, 3, 2, 4 (an earlier version of this script fell back to directory order). That order
+is recorded in datasets/wiki/manifest.json; pass it with --order-from to rebuild the
+same bytes. Without --order-from, parts are taken in numeric order 1, 2, 3, 4.
 """
 
 from __future__ import annotations
@@ -170,7 +178,7 @@ def cmd_extract(args) -> None:
 
 
 def _part_number(path: str) -> int:
-    m = re.search(r"pages-articles(\d+)\.xml", Path(path).name)
+    m = re.search(r"pages-articles(\d+)\.", Path(path).name)
     return int(m.group(1)) if m else 0
 
 
@@ -187,6 +195,13 @@ def parse_size(s: str) -> int:
 
 def cmd_subsets(args) -> None:
     parts = sorted(Path(args.text_dir).glob("*.txt"), key=lambda p: _part_number(p.name))
+    if args.order_from:
+        order = json.loads(Path(args.order_from).read_text())["corpus_parts"]
+        by_name = {p.name: p for p in parts}
+        missing = [n for n in order if n not in by_name]
+        if missing:
+            sys.exit(f"Parts listed in {args.order_from} are missing from {args.text_dir}: {missing}")
+        parts = [by_name[n] for n in order]
     total = sum(p.stat().st_size for p in parts)
     sizes = sorted((parse_size(s), s.lower()) for s in args.sizes)
     if sizes[-1][0] > total:
@@ -242,6 +257,8 @@ def main() -> None:
     s.add_argument("text_dir")
     s.add_argument("-o", "--output", required=True)
     s.add_argument("--sizes", nargs="+", default=["256M", "512M", "1G", "2G"])
+    s.add_argument("--order-from", metavar="MANIFEST",
+                   help="take the part order from the corpus_parts list of an earlier manifest.json")
     s.set_defaults(func=cmd_subsets)
     args = ap.parse_args()
     args.func(args)

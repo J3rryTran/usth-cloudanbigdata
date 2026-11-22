@@ -13,18 +13,40 @@
 | [terraform/](terraform/), [docs/vm_setup_report.md](docs/vm_setup_report.md) | Worker VMs (KVM/libvirt) and their setup report |
 | [hdfs/](hdfs/), [spark/](spark/), [usthcluster.slice](usthcluster.slice) | HDFS 3.5.0 and Spark 4.2.1 deployment over Tailscale, with resource limits |
 | [monitoring/](monitoring/) | node_exporter, Prometheus, and `runmetrics.py`, which turns one run into CPU, memory, disk, network and shuffle measurements |
-| [datasets/wiki/](datasets/wiki/) | English Wikipedia dump: text extraction, 256 MiB–2 GiB subsets, and HDFS upload |
+| [datasets/wiki/](datasets/wiki/) | English Wikipedia dump: download, text extraction, 256 MiB–2 GiB subsets (checksums in `SHA256SUMS`), and HDFS upload |
 | [jobs/benchmark.py](jobs/benchmark.py) | The three workloads (`shufflecopy` I/O-bound, `textstats` balanced, `fingerprint` CPU-bound) and the `prepare` job that writes the storage-compressed variants |
 | [experiments/](experiments/) | Intrinsic codec benchmark, the experiment-matrix driver, and the analysis and plotting script |
-| [results/](results/) | Raw per-run JSON, codec benchmark, summary CSVs and figures |
-| [docs/report.md](docs/report.md) | Technical report |
+| [results/](results/) | Raw per-run JSON (`raw/`, and replaced runs in `superseded/`), codec benchmark, summary CSVs and tables, figures |
+| [docs/report/](docs/report/), [docs/report.md](docs/report.md) | 4-page report (`main.tex`), full report (`full_report.tex`, `report.md`) |
+| [docs/slides/](docs/slides/) | Presentation slides (Beamer) |
+
+### Datasets
+
+The input text is not in the repository (about 1.6 GB of dump and 4 GB of datasets). One command downloads the Wikipedia dump of 1 November 2026, checks its SHA-1, extracts the text, cuts the four datasets and checks that they are byte-identical to the ones used in the experiments (`datasets/wiki/SHA256SUMS`):
+
+```bash
+bash datasets/wiki/download.sh ~/usth-data/wiki    # writes ~/usth-data/wiki/datasets/wiki-{256m,512m,1g,2g}.txt
+```
+
+Wikimedia removes old dumps after a few months; if the download fails, set `WIKI_MIRROR` to a mirror that keeps the `20261101` dump (see the comment at the top of the script).
+
+### Re-analysing the results without a cluster
+
+All measurements are committed, so the summaries, tables and figures can be regenerated from `results/raw/` alone:
+
+```bash
+python3 -m venv ~/usth-data/venv && ~/usth-data/venv/bin/pip install pandas numpy matplotlib
+~/usth-data/venv/bin/python experiments/analyze.py                    # results/summary/*.csv, figures
+~/usth-data/venv/bin/python experiments/report_tables.py > results/summary/tables.md
+~/usth-data/venv/bin/python experiments/overhead_analysis.py > results/summary/overhead.md
+~/usth-data/venv/bin/python experiments/slide_figures.py             # slide figures
+```
 
 To reproduce the measurements after the cluster is up:
 
 ```bash
 bash monitoring/prometheus.sh start                                   # laptop
-python3 datasets/wiki/prepare_wiki.py extract ~/usth-data/wiki/dump/*.bz2 -o ~/usth-data/wiki/text
-python3 datasets/wiki/prepare_wiki.py subsets ~/usth-data/wiki/text -o ~/usth-data/wiki/datasets
+bash datasets/wiki/download.sh ~/usth-data/wiki                      # dump -> verified datasets
 # copy the subsets to worker-1, then on worker-1:
 bash datasets/wiki/upload_hdfs.sh ~/wiki-datasets
 bash experiments/codec_bench.sh /path/to/wiki-256m.txt > results/codec_bench.json   # on worker-1

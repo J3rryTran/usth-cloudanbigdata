@@ -1,0 +1,10 @@
+wiki-256m_textstats_C2-lz4_r2: duration 56.2s vs group median 48.3s -> outlier
+wiki-2g_fingerprint_C1-gzip_r3: duration 107.1s vs group median 126.3s -> outlier
+wiki-2g_fingerprint_C1-lz4_r3: duration 134.0s vs group median 115.8s -> outlier
+wiki-2g_shufflecopy_C1-lz4_r5: duration 54.5s vs group median 64.2s -> outlier
+wiki-2g_shufflecopy_C1-zstd_r1: duration 74.9s vs group median 63.1s -> outlier
+wiki-2g_shufflecopy_C2-lz4_r1: duration 70.4s vs group median 60.2s -> outlier
+wiki-2g_shufflecopy_C3-lz4_r3: duration 68.6s vs group median 56.9s -> outlier
+wiki-2g_shufflecopy_C3-snappy_r1: duration 67.9s vs group median 58.4s -> outlier
+wiki-2g_textstats_C0_r1: duration 142.5s vs group median 122.7s -> outlier
+wiki-2g_textstats_C0_r3: duration 151.5s vs group median 122.7s -> outlier
