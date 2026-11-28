@@ -37,17 +37,24 @@
 
 \begin{center}
   {\LARGE\bfseries Data Compression in Apache Spark on HDFS\par}
-  \vspace{3pt}
-  {\large Homework report --- USTH InfraCloud and Big Data\par}
-  \vspace{3pt}
-  [AUTHOR: group members] \quad·\quad November 2026
+  \vspace{4pt}
+  {\small
+    \textbf{Group 1} \quad\textbullet\quad November 2026\\
+    Nguyen Duc Duy - 2540043 \qquad Nguyen Trong Minh - 2540074\\
+    Tran Minh Trung - 2540024 \qquad Bui Dang Quang - 2540092\par
+  }
 \end{center}
 \vspace{2pt}
 
 % ------------------------------------------------------------------
 \section{Setup and methodology}
 
-\paragraph{Cluster.} Two worker VMs (KVM on one laptop, Intel i5-11320H) run an HDFS DataNode and a Spark Worker each. Each VM has 2 vCPUs and 3\,GB of RAM, and each runs one executor with 1 core and a 512\,MiB heap, so the cluster has 2 executor cores and 1\,GiB of executor memory. The NameNode and the Spark Master (Hadoop 3.5.0, Spark 4.2.1 standalone) run on a remote server reached over Tailscale. The workers talk to each other over the host bridge (1\,ms, 287\,MB/s); the master sits behind a slow relay (100\,ms, 2--3\,MB/s), so all experiment data is pinned to the workers with an HDFS storage policy and replication factor~2. Prometheus scrapes node\_exporter on both workers every second, and the Spark event log gives executor CPU and run time, shuffle, spill and GC metrics for every run.
+\paragraph{Cluster.} Terraform uses KVM/libvirt to provision two Ubuntu 22.04 worker VMs on one laptop with an Intel i5-11320H CPU.
+Docker Compose deploys Hadoop 3.5.0 and standalone Spark 4.2.1. The NameNode and Spark Master run on a remote server, and each VM runs a DataNode and Spark Worker.
+A systemd slice caps cluster services at 2\,GB per node. Each VM has 2 vCPUs and 3\,GB of RAM and runs one executor with 1 core and a 512\,MiB heap.
+The workers communicate over the host bridge (1\,ms, 287\,MB/s) and reach the remote master through a Tailscale relay (100\,ms, 2--3\,MB/s).
+The HDFS \code{ALL\_SSD} policy and a worker network rule keep both replicas on the worker VMs.
+Prometheus on the laptop scrapes \code{node\_exporter} on both VMs every second. Spark writes its event logs to HDFS, recording executor CPU and run time, shuffle, spill and GC.
 
 \paragraph{Dataset.} English Wikipedia articles, cleaned to plain text with one paragraph per line. Four nested prefixes of 256\,MiB, 512\,MiB, 1\,GiB and 2\,GiB span data that fits in executor memory (a quarter of it) to data that must spill (twice it). The 20\,GB HDFS quota capped the size at 2\,GiB. Real text is used because random data does not compress and synthetic data compresses unrealistically well.
 
@@ -169,5 +176,8 @@ Over all 120 combinations of job, size and configuration, this predicts the meas
 \section{Conclusions}
 
 Compression always removes bytes (45--66\,\% of this text), but it saves time only when the job's tasks were waiting for those bytes. On a cluster with two executor cores and fast virtual disks, that happened only once the data exceeded executor memory, and only for the I/O-bound job. The CPU-bound job gained nothing, and the balanced job, despite spilling, stayed neutral because its gains were small next to its computation and its spill compression cost extra CPU. Zstandard gives gzip's ratio at one eighth of the CPU and is the best ratio-for-CPU trade-off, but LZ4 and Snappy were the only codecs that made a job faster. In practice: use LZ4 or Snappy by default, including for shuffle, since it never cost measurable time and lowered total worker CPU on data-moving jobs; use zstd for storage when space matters, but not at both levels; avoid gzip on any path that writes data; and expect no speed-up for CPU-bound jobs or for data that fits in memory. The main limitations are scale (one host, 2\,GiB at most, five repetitions with run-to-run noise of up to 10\,\%) and that CPU outside the executors is inferred from node minus executor counters rather than profiled per process.
+
+\smallskip
+\noindent\textbf{Source code:} {\footnotesize\url{https://drive.google.com/file/d/1UFyGpsQyKwT9kj9Ym06BjWCdWmoMKwod/view?usp=sharing}}
 
 \end{document}

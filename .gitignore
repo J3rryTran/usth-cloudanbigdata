@@ -35,3 +35,5 @@ docs/**/*.fls
 docs/**/*.fdb_latexmk
 docs/**/*.xdv
 docs/**/*.synctex.gz
+
+group1-bigdata-cloud-project.zip
