@@ -1,0 +1,18 @@
+vm_name        = "worker-3"
+vcpu           = 2
+memory_mb      = 2048
+disk_size      = 21474836480
+vm_dir         = "D:\\HyperV\\usth-worker"
+base_vhdx_path = "D:\\HyperV\\images\\jammy-server-cloudimg-amd64.vhdx"
+switch_name    = "Default Switch"
+
+# Paste your SSH public key (e.g. from C:\Users\<you>\.ssh\id_ed25519.pub)
+ssh_public_key = ""
+
+# Optional: Tailscale auth key so the VM joins the tailnet automatically on boot
+# (Keep this only in terraform.tfvars; never commit real keys to git)
+tailscale_auth_key = "tskey-auth-k9LmA4iZzL11CNTRL-fPRky91ifcSPUaQ3vBSUdSCh1euvyy477"
+
+# Windows Administrator account used by WinRM
+hyperv_user     = "tfadmin"
+hyperv_password = "ndduy1204"

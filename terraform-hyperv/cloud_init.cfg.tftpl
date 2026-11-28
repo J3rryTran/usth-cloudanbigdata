@@ -1,0 +1,40 @@
+#cloud-config
+hostname: ${hostname}
+preserve_hostname: false
+manage_etc_hosts: true
+
+users:
+  - name: ubuntu
+    gecos: Ubuntu User
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    shell: /bin/bash
+    lock_passwd: false
+%{ if ssh_public_key != "" ~}
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+%{ endif ~}
+
+chpasswd:
+  list: |
+    ubuntu:${ubuntu_passwd}
+  expire: false
+
+ssh_pwauth: true
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/99-allow-password.conf
+    content: |
+      PasswordAuthentication yes
+
+packages:
+  - curl
+  - git
+  - ca-certificates
+  - cloud-guest-utils
+
+runcmd:
+  - systemctl restart ssh
+%{ if tailscale_auth_key != "" ~}
+  - curl -fsSL https://tailscale.com/install.sh | sh
+  - tailscale up --auth-key=${tailscale_auth_key} --hostname=${hostname}
+%{ endif ~}
