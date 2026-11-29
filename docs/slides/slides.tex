@@ -101,11 +101,11 @@
       machine/.style={draw=black!50, fill=black!4, rounded corners=2pt,
         align=center, font=\small, minimum width=29mm, minimum height=14mm}]
     \node[machine] (w1) {\textbf{Worker 1}\\DataNode\\Spark Worker};
-    \node[machine, right=15mm of w1] (w2) {\textbf{Worker 2}\\DataNode\\Spark Worker};
+    \node[machine, right=23mm of w1] (w2) {\textbf{Worker 2}\\DataNode\\Spark Worker};
     \node[host, fit=(w1)(w2), label=above:{\small Laptop with two KVM workers}] (lap) {};
-    \node[machine, right=19mm of lap] (m) {\textbf{Remote server}\\NameNode\\Spark Master};
-    \draw[very thick,cLZ4] (w1) -- node[above,font=\scriptsize]{Host bridge} (w2);
-    \draw[very thick,accent,dashed] (lap) -- node[above,font=\scriptsize]{Tailscale} (m);
+    \node[machine, right=22mm of lap] (m) {\textbf{Remote server}\\NameNode\\Spark Master};
+    \draw[very thick,cLZ4] (w1) -- node[above,align=center,font=\scriptsize]{Direct Tailscale\\over host bridge} (w2);
+    \draw[very thick,accent,dashed] (lap) -- node[above,font=\scriptsize]{Tailscale relay} (m);
   \end{tikzpicture}
 
   \vspace{3mm}
@@ -114,7 +114,8 @@
     \item \textbf{Resources.} Each VM has 2 vCPUs and 3\,GB of RAM. Each executor gets 1 core and a 512\,MiB heap.
     \item \textbf{Placement.} The HDFS \texttt{ALL\_SSD} policy and a worker network rule keep both replicas on the workers, off the Tailscale relay.
   \end{itemize}
-  \note{The worker volumes have the SSD placement tag. A network rule blocks fallback to the remote DataNode. A systemd slice caps cluster services at 2 GB per node. The worker link was about 1 ms and 287 MB/s. The relay to the master was about 100 ms and 2--3 MB/s.}
+  \source{Worker traffic uses WireGuard. Network bytes are counted on \texttt{tailscale0}.}
+  \note{The worker volumes have the SSD placement tag. A network rule blocks fallback to the remote DataNode. A systemd slice caps cluster services at 2 GB per node. The direct worker link was about 1 ms and 287 MB/s. The relay to the master was about 100 ms and 2--3 MB/s.}
 \end{frame}
 
 \begin{frame}{Dataset and Workloads}
@@ -132,7 +133,7 @@
     \texttt{fingerprint} & CPU-bound & Eight SHA-256 rounds per paragraph & 91\,\% \\
     \bottomrule
   \end{tabular}
-  \source{CPU share is executor CPU time divided by executor run time at 2\,GiB with no compression.}
+  \source{CPU share = executor CPU time / executor run time, measured at 2\,GiB with C0 (no compression).}
 \end{frame}
 
 \begin{frame}{Benchmarking Configuration}
@@ -185,22 +186,24 @@
 
 \begin{frame}{Result: Disk and Network Traffic}
   \centering
-  \includegraphics[width=\textwidth,height=.54\textheight,keepaspectratio]{slides/s_bytes_saved}
-  \par\smallskip
-  {\small Storage compression saves disk traffic and shrinks HDFS copies sent over the network.\\
-  LZ4 cuts \texttt{shufflecopy} shuffle data from 2.4 to 1.3\,GB.}
-  \source{Worker disk and network traffic at 2\,GiB, relative to C0. The shuffle volume includes data fetched locally.}
-  \note{Fewer bytes reduce disk and network traffic. The effect on runtime depends on how long the job was waiting for that I/O.}
+  \includegraphics[width=\textwidth,height=.51\textheight,keepaspectratio]{slides/s_bytes_saved}
+  \begin{itemize}\small
+    \item \textbf{Disk (C1).} Best: gzip-6 saved 41\,\% for \texttt{shufflecopy}, and zstd-3 saved 39\,\% for \texttt{textstats}. LZ4 saved the least (27--29\,\%), close to Snappy.
+    \item \textbf{Network (C2).} Best: zstd-1 saved about 22\,\% for both jobs. Snappy saved the least (about 16\,\%), close to LZ4 for \texttt{textstats}.
+  \end{itemize}
+  \source{Worker disk and \texttt{tailscale0} network bytes at 2\,GiB, relative to C0.}
+  \note{Storage compression also reduces HDFS replication traffic. LZ4 cut shufflecopy's shuffle volume from 2.4 to 1.3 GB. The network reduction was smaller because some shuffle blocks were fetched locally.}
 \end{frame}
 
 \begin{frame}{Result: Storage Speed-Up by Dataset Size}
   \centering
-  \includegraphics[width=\textwidth,height=.61\textheight,keepaspectratio]{slides/s_storage_speedup}
-  \par\smallskip
-  {\small Up to 1\,GiB, no configuration was measurably faster.\\
-  At 2\,GiB, LZ4 and Snappy showed small average gains for \texttt{shufflecopy}.}
-  \source{Storage compression only (C1). Speed-up relative to C0 of the same job and size. Error bars show one standard deviation.}
-  \note{At 2 GiB the I/O-bound workload shows a gain with fast storage codecs. Compare storage, shuffle and combined configurations next to see which result holds across repetitions.}
+  \includegraphics[width=\textwidth,height=.55\textheight,keepaspectratio]{slides/s_storage_speedup}
+  \begin{itemize}\small
+    \item \textbf{Best at 2\,GiB.} LZ4 averaged 1.06$\times$ for \texttt{shufflecopy} and 1.02$\times$ for \texttt{textstats}. Snappy was close on \texttt{shufflecopy}.
+    \item \textbf{Worst at 2\,GiB.} gzip-6 fell to 0.66$\times$ for \texttt{shufflecopy} and 0.78$\times$ for \texttt{textstats}.
+  \end{itemize}
+  \source{Storage only (C1) vs.\ C0. Error bars show one standard deviation. Up to 1\,GiB, no speed-up was measurable.}
+  \note{The best and worst callouts compare average speed-ups for the two workloads that write substantial output. Fingerprint stayed near baseline. The small storage-only gains do not establish a clear winner across repetitions.}
 \end{frame}
 
 \begin{frame}{Result: Job Speed-Up at 2 GiB}
@@ -212,7 +215,7 @@
     \begin{column}{.42\textwidth}
       \small
       \begin{itemize}
-        \item LZ4 at both levels gave \texttt{shufflecopy} a \alert{1.10$\times$} speed-up (5/5 runs, 95\,\% interval 1.07--1.14).
+        \item C3-LZ4 (storage + shuffle) gave \texttt{shufflecopy} a \alert{1.10$\times$} speed-up (5/5 runs, 95\,\% interval 1.07--1.14).
         \item gzip slowed \texttt{shufflecopy} to 0.66$\times$. Combined zstd slowed \texttt{textstats} to 0.91$\times$.
         \item \texttt{fingerprint} stayed near baseline across configurations.
       \end{itemize}
@@ -226,33 +229,42 @@
 
 \begin{frame}{Compression Adds Executor CPU and Can Lower Worker CPU}
   \centering
-  \includegraphics[width=\textwidth,height=.55\textheight,keepaspectratio]{slides/s_cpu_budget}
+  \includegraphics[width=\textwidth,height=.51\textheight,keepaspectratio]{slides/s_cpu_budget}
   \par\smallskip
-  {\small For \texttt{shufflecopy}, LZ4 at both levels added about 7 CPU seconds\\
-  inside executors and saved about 29 CPU seconds elsewhere on the workers.}
-  \source{2\,GiB. CPU outside executors is total busy worker CPU minus executor CPU.}
-  \note{Compressing job output dominates gzip's CPU cost. Moving fewer bytes can save CPU in DataNodes and the operating system, including the network stack.}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Workload & Best net CPU (saved) & Worst net CPU (added) \\
+    \midrule
+    \texttt{shufflecopy} & C3-Snappy and C3-LZ4, 23\,s each & C1-gzip, 65\,s \\
+    \texttt{textstats} & C3-Snappy, 18\,s & C1-gzip, 73\,s \\
+    \texttt{fingerprint} & C2-zstd, 5\,s & C3-zstd, 24\,s \\
+    \bottomrule
+  \end{tabular}
+  \source{Mean changes at 2\,GiB vs.\ C0, rounded. CPU outside executors = busy CPU on both VMs minus executor CPU.}
+  \note{For shufflecopy, C3-LZ4 added about 7 CPU seconds inside executors and saved about 29 outside. Gzip saved worker CPU outside executors, but the cost of compressing output outweighed those savings.}
 \end{frame}
 
 \begin{frame}{Compression Benefits Depend on Workload and Waiting Time}
   \small
   \begin{tabular}{@{}lrrr@{}}
     \toprule
-    Workload & Added executor CPU & Waiting saved & Wall time change \\
+    Workload & Added executor CPU & Off-CPU time saved & Wall time change \\
     \midrule
     \texttt{shufflecopy} & 6.6\,s & 18.0\,s & \alert{$-6.3$\,s} \\
     \texttt{textstats} & 12.8\,s & 16.1\,s & $-1.9$\,s \\
     \texttt{fingerprint} & 3.7\,s & 0.7\,s & $+3.9$\,s \\
     \bottomrule
   \end{tabular}
-  \source{LZ4 at both levels, 2\,GiB, compared with C0. Waiting is off-CPU task time.}
+  \source{C3-LZ4 at 2\,GiB vs.\ C0. Off-CPU task time = executor run time minus executor CPU time.\\
+  The operating system's I/O wait counter is a separate measure.}
 
   \begin{itemize}
-    \item \texttt{shufflecopy} had more waiting to remove at 2\,GiB.
+    \item \texttt{shufflecopy} had more off-CPU time to save at 2\,GiB. Page-cache writeback may explain the increase.
     \item \texttt{textstats} also paid to compress and decompress local spill. Its small timing difference was within run-to-run variation.
     \item \texttt{fingerprint} spent most of its time computing.
   \end{itemize}
-  \note{For shufflecopy below 2 GiB, LZ4 saved only a few seconds of waiting. Memory and page-cache pressure may explain the increase at 2 GiB. The experiment did not measure page-cache writeback directly.}
+  \note{Off-CPU time includes time spent waiting in the HDFS write pipeline and on shuffle fetches. The measurements do not break down all off-CPU time by cause. Page-cache writeback is a hypothesis that needs direct measurement.}
 \end{frame}
 
 \section{Conclusion}

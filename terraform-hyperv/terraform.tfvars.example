@@ -11,7 +11,7 @@ ssh_public_key = ""
 
 # Optional: Tailscale auth key so the VM joins the tailnet automatically on boot
 # (Keep this only in terraform.tfvars; never commit real keys to git)
-tailscale_auth_key = "tskey-auth-k9LmA4iZzL11CNTRL-fPRky91ifcSPUaQ3vBSUdSCh1euvyy477"
+tailscale_auth_key = ""
 
 # Windows Administrator account used by WinRM
 hyperv_user     = "tfadmin"
